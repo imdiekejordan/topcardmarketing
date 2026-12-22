@@ -34,6 +34,10 @@ svg:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-of
 text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
 .tip{position:absolute;top:0;background:#fff;color:#111;font-size:14px;padding:4px 10px;border-radius:6px;pointer-events:none;white-space:nowrap}
 .tip[hidden]{display:none}
+form{margin-top:24px}form[hidden]{display:none}label{display:block;font-weight:600;margin-bottom:6px}form div{display:flex;gap:10px;max-width:420px}
+input{flex:1;font:16px Inter,sans-serif;background:#1c1c1c;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:12px}
+button{font:700 16px Montserrat,sans-serif;background:var(--mint);color:#000;border:0;border-radius:7px;padding:12px 24px;cursor:pointer}button:hover{background:#32A873}button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}#err{margin-top:10px;min-height:1.5em}
 section+section{margin-top:56px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -49,7 +53,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <div class="in">
 <h1 id="client">Client socials</h1>
 <div class="big" id="total"></div>
-<p id="lede">Loading the numbers…</p>
+<p id="lede">Enter the password to see this page.</p>
+<form id="lock"><label for="pw">Password</label><div><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" required><button id="go">Open</button></div><p id="err" role="alert"></p></form>
 </div></header>
 <main class="in" id="main" hidden>
 <section><h2>Followers by platform</h2>
@@ -60,7 +65,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </main>
 <script>
 {
-/* data.json: {client, dates:["YYYY-MM-DD"], compareFrom:"YYYY-MM-DD",
+/* data.enc.json is this, encrypted (AES-256-GCM, key from the password by PBKDF2-SHA256): {client, dates:["YYYY-MM-DD"], compareFrom:"YYYY-MM-DD",
    platforms:[{name, values:[number|null]}], posts:[{title, platform, views, link}]} */
 const $=i=>document.getElementById(i), n=x=>x.toLocaleString('en-US');
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -120,9 +125,20 @@ function render(D){
     for(const p of posts){const r=row(['',p.platform,n(p.views)],'td');const ok=/^https?:\/\//.test(p.link||''),l=el(ok?'a':'span',p.title);if(ok)l.href=p.link;r.cells[0].append(l);t.append(r)}
     const s=el('div',null,'scroll');s.append(t);$('posts').append(s)}
 }
-const inline=document.getElementById('data');
-(inline?Promise.resolve(JSON.parse(inline.textContent)):fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}))
-  .then(render).catch(()=>{$('lede').textContent='The numbers aren’t available right now.'});
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const r=await fetch('data.enc.json',{cache:'no-store'});if(!r.ok)throw Error('load');
+  const e=await r.json(),base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(e.salt),iterations:e.iter},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(e.iv)},key,bytes(e.ct))));
+}
+$('lock').onsubmit=async ev=>{
+  ev.preventDefault();$('go').disabled=true;$('err').textContent='';let D;
+  try{D=await unlock($('pw').value.trim())}
+  catch(e){$('err').textContent=e.name==='OperationError'?'That password isn’t right. Try again.':'The numbers couldn’t load. Try again in a minute.'}
+  $('go').disabled=false;
+  if(D){$('lock').hidden=true;$('pw').value='';render(D)}else $('pw').select();
+};
 }
 </script>
 </body>
