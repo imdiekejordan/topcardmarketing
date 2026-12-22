@@ -1,0 +1,3 @@
+# Keep the client socials pages out of search results
+/socials/*
+  X-Robots-Tag: noindex, nofollow
