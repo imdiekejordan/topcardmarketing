@@ -183,7 +183,7 @@
                 <source media="(min-width: 768px)" srcset="/images/logos/logo.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo.png" type="image/png">
-                <img class="logo" decoding="async" src="/images/logos/logo.png" width="169" height="25" loading="eager" aria-hidden="true">
+                <img alt="" class="logo" decoding="async" src="/images/logos/logo.png" width="169" height="25" loading="eager" aria-hidden="true">
               </picture>
             </a>
         </div>
@@ -240,7 +240,7 @@
               <picture>
                 <source media="(max-width: 425px)" srcset="/images/graphics/services/blog.webp" type="image/webp">
                 <source media="(min-width: 425px)" srcset="/images/graphics/services/blog.webp" type="image/webp">
-                <img src="/images/graphics/services/blog.png" width="392" height="445" fetchpriority="high" class="hero-cards-image" loading="eager" decoding="async" aria-hidden="true"/>
+                <img alt="" src="/images/graphics/services/blog.png" width="392" height="445" fetchpriority="high" class="hero-cards-image" loading="eager" decoding="async" aria-hidden="true"/>
               </picture>
             </div>
           </div>
@@ -253,7 +253,7 @@
               <picture>
                 <source media="(max-width: 425px)" srcset="/images/graphics/about-video.webp" type="image/webp">
                 <source media="(min-width: 425px)" srcset="/images/graphics/about-video.webp" type="image/webp">
-                <img src="/images/graphics/about-video.png" width="372" height="366" class="about-cards-image about-video-trigger" loading="lazy" decoding="async" aria-hidden="true"/>
+                <img alt="" src="/images/graphics/about-video.png" width="372" height="366" class="about-cards-image about-video-trigger" loading="lazy" decoding="async" aria-hidden="true"/>
               </picture>
             </div>
             <div class="about-right">
@@ -451,7 +451,7 @@
               <picture>
                 <source media="(max-width: 425px)" srcset="/images/graphics/services/blog.webp" type="image/webp">
                 <source media="(min-width: 425px)" srcset="/images/graphics/services/blog.webp" type="image/webp">
-                <img src="/images/graphics/services/blog.png" width="392" height="445" class="cta-image" loading="lazy" decoding="async" aria-hidden="true"/>
+                <img alt="" src="/images/graphics/services/blog.png" width="392" height="445" class="cta-image" loading="lazy" decoding="async" aria-hidden="true"/>
               </picture>
             </div>
           </div>
@@ -481,7 +481,7 @@
                 <source media="(min-width: 768px)" srcset="/images/logos/logo-two.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo-two.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo-two.png" type="image/png">
-                <img class="iwd-logo" decoding="async" src="/images/logos/logo-two.png" width="169" height="25" loading="lazy" aria-hidden="true">
+                <img alt="" class="iwd-logo" decoding="async" src="/images/logos/logo-two.png" width="169" height="25" loading="lazy" aria-hidden="true">
               </picture>
               <p class="company-description">
                 Top Card Marketing is a full service digital marketing agency that helps small businesses
@@ -508,9 +508,12 @@
                 <div class="contact-wrapper">
                   <div class="email-signup">
                     <h2 class="section-title">Email Sign-Up</h2>
-                    <form class="email-signup-form" id="subscription-form">
+                    <form class="email-signup-form" id="subscription-form" action="https://assets.mailerlite.com/jsonp/2034616/forms/176499372547114095/subscribe" method="post">
                       <div class="email-input-wrapper">
-                        <input type="email" id="footer-email" name="email" class="email-input" placeholder="Enter your email" required>
+                        <input type="hidden" name="ml-submit" value="1">
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;">
+                        <input type="hidden" name="anticsrf" value="true">
+                        <input class="email-input" type="email" name="fields[email]" placeholder="Enter your email" required>
                         <button type="submit" class="email-submit">Subscribe</button>
                       </div>
                     </form>
@@ -521,6 +524,7 @@
           </div>
         </div>
         <div class="footer-copyright">
+          <p class="footer-local">Duluth, MN &middot; <a href="tel:+13202232731">320-223-2731</a></p>
           <p class="copyright-text">
             &copy; 2026 Top Card Marketing. All Rights Reserved. 
             <a href="/privacy-policy.html" class="privacy-policy-link">Privacy Policy</a>

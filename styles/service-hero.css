@@ -113,3 +113,14 @@
     }
 }
 
+
+/* Keep the hero text and image inside the screen on phones */
+@media (max-width: 600px) {
+  #service-hero * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #service-hero img {
+    height: auto;
+  }
+}

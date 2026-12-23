@@ -301,3 +301,11 @@ function handleFormError(form, submitButton, originalButtonText) {
     }
   }, 5000);
 }
+
+// Tell Google Tag Manager when someone finishes a Calendly booking
+window.addEventListener("message", (e) => {
+  if (e.origin === "https://calendly.com" && e.data && e.data.event === "calendly.event_scheduled") {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: "calendly_booking", page_path: window.location.pathname });
+  }
+});

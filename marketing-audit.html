@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-K7TXZKVP');</script>
+    <!-- End Google Tag Manager -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
@@ -90,6 +97,10 @@
     </script>
   </head>
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K7TXZKVP"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <header id="header"> 
       <div class="header-container">
         <div class="left-section">
@@ -99,7 +110,7 @@
                 <source media="(min-width: 768px)" srcset="/images/logos/logo.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo.png" type="image/png">
-                <img class="logo" decoding="async" src="/images/logos/logo.png" width="169" height="25" loading="eager" aria-hidden="true">
+                <img alt="" class="logo" decoding="async" src="/images/logos/logo.png" width="169" height="25" loading="eager" aria-hidden="true">
               </picture>
             </a>
         </div>
@@ -193,7 +204,7 @@
                 <source media="(min-width: 768px)" srcset="/images/logos/logo-two.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo-two.png" type="image/png">
                 <source media="(max-width: 768px)" srcset="/images/logos/logo-two.png" type="image/png">
-                <img class="iwd-logo" decoding="async" src="/images/logos/logo-two.png" width="169" height="25" loading="lazy" aria-hidden="true">
+                <img alt="" class="iwd-logo" decoding="async" src="/images/logos/logo-two.png" width="169" height="25" loading="lazy" aria-hidden="true">
               </picture>
               <p class="company-description">
                 Top Card Marketing is a full service digital marketing agency that helps small businesses
@@ -221,9 +232,12 @@
                 <div class="contact-wrapper">
                   <div class="email-signup">
                     <h2 class="section-title">Email Sign-Up</h2>
-                    <form class="email-signup-form" id="subscription-form">
+                    <form class="email-signup-form" id="subscription-form" action="https://assets.mailerlite.com/jsonp/2034616/forms/176499372547114095/subscribe" method="post">
                       <div class="email-input-wrapper">
-                        <input type="email" id="footer-email" name="email" class="email-input" placeholder="Enter your email" required>
+                        <input type="hidden" name="ml-submit" value="1">
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;">
+                        <input type="hidden" name="anticsrf" value="true">
+                        <input class="email-input" type="email" name="fields[email]" placeholder="Enter your email" required>
                         <button type="submit" class="email-submit">Subscribe</button>
                       </div>
                     </form>
@@ -234,6 +248,7 @@
           </div>
         </div>
         <div class="footer-copyright">
+          <p class="footer-local">Duluth, MN &middot; <a href="tel:+13202232731">320-223-2731</a></p>
           <p class="copyright-text">
             &copy; 2026 Top Card Marketing. All Rights Reserved. 
             <a href="/privacy-policy.html" class="privacy-policy-link">Privacy Policy</a>
