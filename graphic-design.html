@@ -508,9 +508,12 @@
                 <div class="contact-wrapper">
                   <div class="email-signup">
                     <h2 class="section-title">Email Sign-Up</h2>
-                    <form class="email-signup-form" id="pdf-form">
+                    <form class="email-signup-form" id="subscription-form" action="https://assets.mailerlite.com/jsonp/2034616/forms/176499372547114095/subscribe" method="post">
                       <div class="email-input-wrapper">
-                        <input type="email" id="footer-email" name="email" class="email-input" placeholder="Enter your email" required>
+                        <input type="hidden" name="ml-submit" value="1">
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;">
+                        <input type="hidden" name="anticsrf" value="true">
+                        <input class="email-input" type="email" name="fields[email]" placeholder="Enter your email" required>
                         <button type="submit" class="email-submit">Subscribe</button>
                       </div>
                     </form>

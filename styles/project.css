@@ -1,0 +1,14 @@
+.project-wrap{max-width:1200px;margin:0 auto;padding:0 16px;box-sizing:border-box}
+#project-hero{background:linear-gradient(transparent 60%,#000),linear-gradient(#212121 1px,transparent 1px) 0 0/50px 50px,linear-gradient(90deg,#212121 1px,transparent 1px) 0 0/50px 50px,#000;padding:90px 0 80px}
+.project-hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
+.project-hero-copy{display:flex;flex-direction:column;gap:22px}
+#project-hero img{width:100%;height:auto}#project-hero .smol a{color:var(--primary)}
+.project-buttons{display:flex;flex-wrap:wrap;gap:14px}
+#project-body{background:#fff;padding:64px 0 72px}#project-body h2{font:700 26px/1.25 Montserrat,sans-serif;margin:0 0 14px;color:#000}
+.project-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0 0 56px;padding-bottom:32px;border-bottom:1px solid #d9d9d9;font-family:Inter,sans-serif}
+.project-facts dt{font-size:14px;color:#555}.project-facts dd{margin:4px 0 0;font-weight:600;color:#000}
+.project-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}.project-cols ul{padding-left:20px}.project-cols li{margin-bottom:10px}
+.project-shots{margin-top:48px;display:grid;grid-template-columns:minmax(0,3.4fr) minmax(0,1fr);gap:28px;align-items:start}.project-shots figure{margin:0}.project-shots .wide{grid-column:1/-1}
+.project-shots img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #d0d0d0;box-sizing:border-box}.project-shots figcaption{font:14px/1.5 Inter,sans-serif;color:#555;margin-top:8px}
+.project-next{font:16px/1.5 Inter,sans-serif;margin:48px 0 0;color:#000}.project-next a{color:#145C3C;font-weight:600}
+@media(max-width:800px){#project-hero{padding:56px 0 48px}.project-hero-grid,.project-cols{grid-template-columns:minmax(0,1fr);gap:36px}.project-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:40px}.project-shots{grid-template-columns:minmax(0,1fr)}.project-shots .phone{max-width:260px;margin-inline:auto}}
