@@ -46,7 +46,15 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 a{color:var(--mint)}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 #table th:first-child,#table td:first-child{position:sticky;left:0;background:#000}
+.tag{display:inline-block;vertical-align:middle;font:600 13px/1 Inter,sans-serif;text-transform:none;color:#000;background:#FFD166;border-radius:5px;padding:5px 8px;margin-left:6px}
+.banner{margin:56px 0 0;border:1px dashed #FFD166;border-radius:10px;padding:14px 18px}.banner b{color:#FFD166}#mock .banner+section{margin-top:36px}
+#kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:28px}#kpis .num{font-size:32px;margin:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.hb{margin-top:16px}.hb div{display:flex;justify-content:space-between;gap:12px}.hb i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--mint);margin-top:6px}
+#mtips{margin:16px 0 0;padding-left:20px;max-width:68ch}#mtips li{margin-bottom:10px}
 @media(max-width:700px){
+#kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#kpis .num{font-size:26px}.two{grid-template-columns:minmax(0,1fr);gap:12px}article.wide{display:block}.banner{margin-top:32px}
+#mposts td:first-child{white-space:normal}
 .in{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 .bar{padding-block:12px;margin-bottom:24px}.logo{height:34px}
 header{padding-bottom:20px}.big{font-size:clamp(52px,18vw,84px);margin:8px 0 6px}
@@ -74,8 +82,15 @@ form div{flex-direction:column;max-width:none}input{flex:none;width:100%}input,b
 <section><h2>Followers by platform</h2>
 <p class="note">Each chart has its own scale, so compare the numbers between platforms, not the heights.</p>
 <div id="cards"></div></section>
-<section><h2>Top posts</h2><div id="posts"></div></section>
 <section><details><summary>See every number</summary><div class="scroll"><table id="table"></table></div></details></section>
+<section id="realposts" hidden><h2>Top posts</h2><div id="posts"></div></section>
+<div id="mock">
+<p class="banner"><b>Everything below is a mock-up.</b> These numbers are made up to show the layout. Real ones will replace them once the accounts are connected.</p>
+<section><h2>Views <span class="tag">Sample</span></h2><p class="note">All platforms, last 12 weeks.</p><div id="kpis"></div><article class="wide"><h3>Views per week</h3><div class="plot" id="mviews"></div></article></section>
+<section><h2>What’s working <span class="tag">Sample</span></h2><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Views by content type</h3><div id="mtype"></div></article></div></section>
+<section id="mposts"><h2>Top posts <span class="tag">Sample</span></h2></section>
+<section><h2>Weekly takeaways <span class="tag">Sample</span></h2><ul id="mtips"></ul></section>
+</div>
 </main>
 <script>
 {
@@ -134,10 +149,28 @@ function render(D){
   const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r};
   $('table').append(row(['Date',...P.map(p=>p.name)],'th'),...D.dates.map((d,i)=>row([fmt(d),...P.map(p=>p.values[i]==null?'–':n(p.values[i]))],'td')).reverse());
   const posts=[...(D.posts||[])].sort((a,b)=>b.views-a.views).slice(0,10);
-  if(!posts.length)$('posts').append(el('p','No view counts have been recorded yet. The most-viewed posts will show here once they are.','note'));
-  else{const t=el('table');t.append(row(['Post','Platform','Views'],'th'));
-    for(const p of posts){const r=row(['',p.platform,n(p.views)],'td');const ok=/^https?:\/\//.test(p.link||''),l=el(ok?'a':'span',p.title);if(ok)l.href=p.link;r.cells[0].append(l);t.append(r)}
-    const s=el('div',null,'scroll');s.append(t);$('posts').append(s)}
+  if(posts.length){$('realposts').hidden=false;$('mposts').hidden=true;$('posts').append(postTable(posts))}
+  mock();
+}
+function postTable(posts){
+  const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r},t=el('table'),s=el('div',null,'scroll');
+  t.append(row(['Post','Platform','Views'],'th'));
+  for(const p of posts){const r=row(['',p.platform,n(p.views)],'td');const ok=/^https?:\/\//.test(p.link||''),l=el(ok?'a':'span',p.title);if(ok)l.href=p.link;r.cells[0].append(l);t.append(r)}
+  s.append(t);return s;
+}
+/* Made-up numbers that only show the layout. Delete mock() and #mock when the real stats are connected. */
+function mock(){
+  const weeks=[82,91,88,104,97,121,135,128,149,142,168,175].map(k=>k*1000),end=new Date(2026,11,19);
+  const pts=weeks.map((v,i)=>{const d=new Date(end);d.setDate(d.getDate()-7*(11-i));return{v,d:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}});
+  const total=weeks.reduce((a,b)=>a+b,0);
+  for(const[l,v]of[['Views',n(total)],['Engagement rate','4.8%'],['Shares','6,240'],['Posts published','58']]){const d=el('div');d.append(el('div',v,'num'),el('div',l,'chg'));$('kpis').append(d)}
+  const svg=document.createElementNS(NS,'svg'),tip=el('div',null,'tip');tip.hidden=true;svg.setAttribute('role','img');svg.setAttribute('tabindex','0');svg.setAttribute('aria-label','Sample chart of views per week');
+  $('mviews').append(svg,tip);new ResizeObserver(()=>chart(svg,tip,'Views',pts)).observe(svg);
+  const bars=(id,rows)=>rows.forEach(([l,p])=>{const b=el('div',null,'hb'),t=el('div'),i=el('i');t.append(el('span',l),el('span',p+'%'));i.style.width=p/rows[0][1]*100+'%';b.append(t,i);$(id).append(b)});
+  bars('mplat',[['TikTok',46],['Instagram',27],['Facebook',19],['YouTube',8]]);
+  bars('mtype',[['Quick tip video',41],['Q&A clip',28],['Live replay',18],['Photo or graphic',13]]);
+  $('mposts').append(postTable([['Sample post one','TikTok',48200],['Sample post two','Instagram',31500],['Sample post three','TikTok',27900],['Sample post four','Facebook',19400],['Sample post five','YouTube',8600]].map(([title,platform,views])=>({title,platform,views}))));
+  ['Which type of post got the most views this week, and why.','The best day and time to post on each platform.','One thing to try next week.'].forEach(t=>$('mtips').append(el('li',t)));
 }
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pw){
