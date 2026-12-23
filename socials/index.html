@@ -83,10 +83,15 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 .locked .gate{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:460px;padding-block:32px;text-align:center}
 .locked .big{display:none}.locked header p{margin-top:12px}.locked form{text-align:left}
 .locked form div{flex-direction:column;max-width:none}.locked input{flex:none;width:100%}.locked input,.locked button{min-height:52px}.locked #err{text-align:center}
+.home{display:block;width:fit-content}.home:focus-visible{outline:3px solid #fff;outline-offset:4px}.locked .home{margin-inline:auto}
+/* iPhones give date boxes a fixed width that ignores the layout unless their default style is off */
+.dp{max-width:480px;gap:10px}.dp label{overflow:hidden;padding:3px;margin:-3px}.dp select,.dp input{min-height:42px;padding:8px 10px;max-width:100%;min-width:0}
+.dp input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}.dp input::-webkit-date-and-time-value{text-align:left;margin:0}
+@media(max-width:700px){.dp{max-width:340px}}
 </style>
 </head>
 <body class="locked">
-<header><div class="bar"><div class="in"><img class="logo" src="logo.png" alt="Top Card Marketing"></div></div>
+<header><div class="bar"><div class="in"><a class="home" href="https://topcardmarketing.com/"><img class="logo" src="logo.png" alt="Top Card Marketing home"></a></div></div>
 <div class="in gate">
 <h1 id="client">Client socials</h1>
 <div class="big" id="total"></div>
