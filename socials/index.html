@@ -72,11 +72,17 @@ form div{flex-direction:column;max-width:none}input{flex:none;width:100%}input,b
 #table{font-size:14px}th,td{padding:10px 7px}
 #posts td:first-child{white-space:normal}
 }
+/* password screen: fills the window, form centered */
+body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-bottom:0;background:radial-gradient(circle at 50% 50%,#000 0,#0009 45%,transparent 100%),repeating-linear-gradient(#222 0 1px,transparent 1px 50px),repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 50px),#000}
+.locked .bar{margin-bottom:0}.locked .bar .logo{margin-inline:auto}
+.locked .gate{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:460px;padding-block:32px;text-align:center}
+.locked .big{display:none}.locked header p{margin-top:12px}.locked form{text-align:left}
+.locked form div{flex-direction:column;max-width:none}.locked input{flex:none;width:100%}.locked input,.locked button{min-height:52px}.locked #err{text-align:center}
 </style>
 </head>
-<body>
+<body class="locked">
 <header><div class="bar"><div class="in"><img class="logo" src="logo.png" alt="Top Card Marketing"></div></div>
-<div class="in">
+<div class="in gate">
 <h1 id="client">Client socials</h1>
 <div class="big" id="total"></div>
 <p id="lede">Enter the password to see this page.</p>
@@ -211,7 +217,7 @@ $('lock').onsubmit=async ev=>{
   try{D=await unlock($('pw').value.trim())}
   catch(e){$('err').textContent=e.name==='OperationError'?'That password isn’t right. Try again.':'The numbers couldn’t load. Try again in a minute.'}
   $('go').disabled=false;
-  if(D){$('lock').hidden=true;$('pw').value='';render(D)}else $('pw').select();
+  if(D){$('lock').hidden=true;document.body.classList.remove('locked');scrollTo(0,0);$('pw').value='';render(D)}else $('pw').select();
 };
 }
 </script>
