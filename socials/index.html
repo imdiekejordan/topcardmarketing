@@ -47,7 +47,12 @@ a{color:var(--mint)}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 #table th:first-child,#table td:first-child{position:sticky;left:0;background:#000}
 .tag{display:inline-block;vertical-align:middle;font:600 13px/1 Inter,sans-serif;text-transform:none;color:#000;background:#FFD166;border-radius:5px;padding:5px 8px;margin-left:6px}
-.banner{margin:56px 0 0;border:1px dashed #FFD166;border-radius:10px;padding:14px 18px}.banner b{color:#FFD166}.range{margin:28px 0 0}.range b{display:block;font:700 22px/1.3 Montserrat,sans-serif}.range span{color:var(--soft)}.range+section{margin-top:32px}
+.banner{margin:56px 0 0;border:1px dashed #FFD166;border-radius:10px;padding:14px 18px}.banner b{color:#FFD166}.all{margin-top:32px}.all .note{margin-bottom:12px}.all+section{margin-top:40px}
+.dr{margin:0 0 20px}.dr summary{gap:10px;list-style:none;flex-wrap:wrap}.dr summary::-webkit-details-marker{display:none}.dr summary span{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.dp{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:12px;max-width:640px}.dp label{font-size:14px;margin:0}.dp select,.dp input{display:block;width:100%;min-height:46px;margin-top:4px;font:16px Inter,sans-serif;background:#1c1c1c;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:10px}
+.dp select:focus-visible,.dp input:focus-visible{outline:3px solid #fff;outline-offset:2px}.dr .dp{margin-top:6px}
+#fbest{margin:0 0 16px}#fbest:empty{display:none}#best dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:14px 0 0}#best dt{color:var(--soft);font-size:14px}#best dd{margin:2px 0 0;font-weight:600}#best dd+dd{font-weight:400;color:var(--soft);font-size:14px}
+.empty{color:var(--soft);margin:12px 0 0}
 #kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:28px}#kpis .num{font-size:32px;margin:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px}
 .hb{margin-top:16px}.hb div{display:flex;justify-content:space-between;gap:12px}.hb i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--mint);margin-top:6px}
@@ -57,7 +62,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.pick select,.pick input{flex:1 1 200px;width:auto;min-height:46px;font:16px Inter,sans-serif;background:#000;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:10px}.pick [hidden]{display:none}.pick select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mtips{margin:16px 0 0;padding-left:20px;max-width:68ch}#mtips li{margin-bottom:10px}
 @media(max-width:700px){
-#kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#kpis .num{font-size:26px}.two{grid-template-columns:minmax(0,1fr);gap:12px}article.wide{display:block}.banner{margin-top:32px}
+#kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#kpis .num{font-size:26px}.two{grid-template-columns:minmax(0,1fr);gap:12px}article.wide{display:block}.dp{grid-template-columns:repeat(2,minmax(0,1fr))}.dp label:first-child{grid-column:1/-1}#best dl{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{margin-top:32px}
 article .vid .chg{text-align:left;flex-direction:column;gap:6px}.tags{justify-content:flex-start}
 .in{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 .bar{padding-block:12px;margin-bottom:24px}.logo{height:34px}
@@ -91,15 +96,16 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <main class="in" id="main" hidden>
 <section><h2>Followers by platform</h2>
 <p class="note">Each chart has its own scale, so compare the numbers between platforms, not the heights.</p>
+<div id="frange"></div><p id="fbest" aria-live="polite"></p>
 <div id="cards"></div></section>
 <section><details><summary>See every number</summary><div class="scroll"><table id="table"></table></div></details></section>
 <section id="realposts" hidden><h2>Top posts</h2><div id="posts"></div></section>
 <div id="mock">
 <p class="banner"><b>Everything below is a mock-up.</b> These numbers are made up to show the layout. Real ones will replace them once the accounts are connected.</p>
-<p class="range"><b class="dates"></b><span>All the views numbers below cover these dates.</span></p>
-<section id="mposts"><h2>Views per video <span class="tag">Sample</span></h2><p class="note">Most-viewed first. Each video gets a content type and a topic from its transcript. If no type fits, the video stays unlabeled until you pick one or add a new one. Try it on Sample video 3; the mock-up doesn’t save changes.</p><article class="wide"><div id="mvids"></div></article></section>
-<section><h2>Total views <span class="tag">Sample</span></h2><p class="note">All platforms, <span class="dates"></span>.</p><div id="kpis"></div><article class="wide"><h3>Views per week</h3><div class="plot" id="mviews"></div></article></section>
-<section><h2>What’s working <span class="tag">Sample</span></h2><p class="note">All platforms, <span class="dates"></span>.</p><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Average views by type</h3><div id="mtype"></div></article><article class="wide"><h3>Average views by topic</h3><div id="mtopic"></div></article></div></section>
+<div class="all"><h3>Dates for everything below</h3><p class="note">You can also change the dates on each section by itself. Views are counted for videos posted in the dates you pick.</p><div id="arange"></div></div>
+<section id="mposts"><h2>Views per video <span class="tag">Sample</span></h2><p class="note">Most-viewed first. Each video gets a content type and a topic from its transcript. If no type fits, the video stays unlabeled until you pick one or add a new one. The mock-up doesn’t save changes.</p><div id="vrange"></div><article class="wide"><div id="mvids"></div></article></section>
+<section><h2>Total views <span class="tag">Sample</span></h2><div id="trange"></div><div id="kpis"></div><article class="wide"><h3>Views by week posted</h3><div class="plot" id="mviews"></div></article></section>
+<section><h2>What’s working <span class="tag">Sample</span></h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Average views by type</h3><div id="mtype"></div></article><article class="wide"><h3>Average views by topic</h3><div id="mtopic"></div></article></div></section>
 <section><h2>Weekly takeaways <span class="tag">Sample</span></h2><ul id="mtips"></ul></section>
 </div>
 </main>
@@ -148,20 +154,45 @@ function render(D){
   $('client').textContent=D.client;$('total').textContent=n(total);
   $('lede').textContent=`followers across ${P.length} platforms, as of ${fmt(last)}. ${gain<0?'Down':'Up'} ${n(Math.abs(gain))} since ${fmt(D.compareFrom)}.`;
   $('main').hidden=false;
-  for(const p of P){
-    const a=el('article'),g=p.now-p.was;
-    a.append(el('h3',p.name),el('div',n(p.now),'num'),el('div',`${g<0?'−':'+'}${n(Math.abs(g))} since ${fmt(D.compareFrom,{month:'short',day:'numeric'})}`,'chg'));
-    const box=el('div',null,'plot'),svg=document.createElementNS(NS,'svg'),tip=el('div',null,'tip');tip.hidden=true;
-    svg.setAttribute('role','img');svg.setAttribute('tabindex','0');
-    svg.setAttribute('aria-label',`${p.name} followers from ${n(p.pts[0].v)} on ${fmt(p.pts[0].d)} to ${n(p.now)} on ${fmt(p.pts.at(-1).d)}`);
-    box.append(svg,tip);a.append(box);$('cards').append(a);
-    const ro=new ResizeObserver(()=>chart(svg,tip,p.name,p.pts));ro.observe(svg);
-  }
+  const cards=(from,to)=>{
+    const all=from===D.dates[0]&&to===last,best=[];$('cards').replaceChildren();
+    for(const p of P){
+      const a=el('article'),pts=p.pts.filter(q=>q.d>=from&&q.d<=to);a.append(el('h3',p.name));$('cards').append(a);
+      if(!pts.length){a.append(el('p','No follower counts in these dates.','empty plot'));continue}
+      const now=pts.at(-1).v,since=all?D.compareFrom:pts[0].d,g=now-(all?p.was:pts[0].v),o={month:'short',day:'numeric'};
+      if(all||pts.length>1)best.push([p.name,g]);
+      a.append(el('div',n(now),'num'),el('div',!all&&pts.length<2?'Only one count in these dates':`${g<0?'−':'+'}${n(Math.abs(g))} ${all?'since '+fmt(since,o):'from '+fmt(since)+' to '+fmt(pts.at(-1).d)}`,'chg'));
+      const box=el('div',null,'plot'),svg=document.createElementNS(NS,'svg'),tip=el('div',null,'tip');tip.hidden=true;
+      svg.setAttribute('role','img');svg.setAttribute('tabindex','0');
+      svg.setAttribute('aria-label',`${p.name} followers from ${n(pts[0].v)} on ${fmt(pts[0].d)} to ${n(now)} on ${fmt(pts.at(-1).d)}`);
+      box.append(svg,tip);a.append(box);new ResizeObserver(()=>chart(svg,tip,p.name,pts)).observe(svg);
+    }
+    best.sort((a,b)=>b[1]-a[1]);
+    $('fbest').textContent=best.length>1&&best[0][1]>0?`Most followers gained${all?' since '+fmt(D.compareFrom,{month:'short',day:'numeric'}):''}: ${best[0][0]}, +${n(best[0][1])}.`:'';
+  };
+  dates($('frange'),D.dates[0],last,cards);
   const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r};
   $('table').append(row(['Date',...P.map(p=>p.name)],'th'),...D.dates.map((d,i)=>row([fmt(d),...P.map(p=>p.values[i]==null?'–':n(p.values[i]))],'td')).reverse());
   const posts=[...(D.posts||[])].sort((a,b)=>b.views-a.views).slice(0,10);
   if(posts.length){$('realposts').hidden=false;$('mposts').hidden=true;$('posts').append(postTable(posts))}
   mock();
+}
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const plus=(s,k)=>{const d=day(s);d.setDate(d.getDate()+k);return iso(d)};
+/* Date picker limited to min..max. Calls on(from,to) now and on every change; returns a setter. */
+function dates(host,min,max,on,open){
+  const dp=el('div',null,'dp'),s=el('select'),a=el('input'),b=el('input'),lab=(t,x)=>{const l=el('label',t);l.append(x);dp.append(l)};
+  s.append(new Option('All dates','all'),...[[28,'Last 4 weeks'],[56,'Last 8 weeks'],[91,'Last 3 months'],[182,'Last 6 months']].filter(([k])=>plus(max,1-k)>min).map(([k,t])=>new Option(t,k)),new Option('Pick dates','own'));
+  for(const x of[a,b]){x.type='date';x.min=min;x.max=max}lab('Show',s);lab('From',a);lab('To',b);
+  const text=el('b');let from=min,to=max;
+  if(open)host.append(dp);else{const d=el('details',null,'dr'),m=el('summary');m.append(text,el('span','Change dates'));d.append(m,dp);host.append(d)}
+  const set=(f,t,mode)=>{from=f;to=t;a.value=f;b.value=t;s.value=mode;text.textContent=fmt(f)+' to '+fmt(t);on(f,t,mode)};
+  s.onchange=()=>{if(s.value==='all')set(min,max,'all');else if(s.value==='own')a.focus();else set(plus(max,1-s.value),max,s.value)};
+  // Wait until a typed date is complete, then keep it inside the limits and in order.
+  const own=e=>{let f=a.value,t=b.value;if(!f||!t||f<'2000'||t<'2000'){if(e.type==='blur'){a.value=from;b.value=to}return}
+    const c=x=>x<min?min:x>max?max:x;f=c(f);t=c(t);if(f>t){if(e.target===a)t=f;else f=t}if(f!==from||t!==to)set(f,t,'own');else{a.value=f;b.value=t}};
+  a.onchange=b.onchange=a.onblur=b.onblur=own;
+  set(min,max,'all');return set;
 }
 function postTable(posts){
   const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r},t=el('table'),s=el('div',null,'scroll');
@@ -171,38 +202,56 @@ function postTable(posts){
 }
 /* Made-up numbers that only show the layout. Delete mock() and #mock when the real stats are connected. */
 function mock(){
-  const weeks=[82,91,88,104,97,121,135,128,149,142,168,175].map(k=>k*1000),end=new Date(2026,11,19);
-  const pts=weeks.map((v,i)=>{const d=new Date(end);d.setDate(d.getDate()-7*(11-i));return{v,d:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}});
-  const from=new Date(end);from.setDate(from.getDate()-83);const md={month:'short',day:'numeric'},range=from.toLocaleDateString('en-US',md)+' to '+end.toLocaleDateString('en-US',{...md,year:'numeric'});
-  document.querySelectorAll('.dates').forEach(e=>e.textContent=range);
-  const total=weeks.reduce((a,b)=>a+b,0);
-  for(const[l,v]of[['Views',n(total)],['Engagement rate','4.8%'],['Shares','6,240'],['Posts published','58']]){const d=el('div');d.append(el('div',v,'num'),el('div',l,'chg'));$('kpis').append(d)}
-  const svg=document.createElementNS(NS,'svg'),tip=el('div',null,'tip');tip.hidden=true;svg.setAttribute('role','img');svg.setAttribute('tabindex','0');svg.setAttribute('aria-label','Sample chart of views per week');
-  $('mviews').append(svg,tip);new ResizeObserver(()=>chart(svg,tip,'Views',pts)).observe(svg);
-  const bars=(id,rows,u='%')=>rows.forEach(([l,p])=>{const b=el('div',null,'hb'),t=el('div'),i=el('i');t.append(el('span',l),el('span',n(p)+u));i.style.width=p/rows[0][1]*100+'%';b.append(t,i);$(id).append(b)});
-  bars('mplat',[['TikTok',46],['Instagram',27],['Facebook',19],['YouTube',8]]);
-  const labels=['Lives Clip','Podcast Clip','General Lives Promotion','Podcast Promotion','Regular Video'],topics=['Deductions','Small business','IRS letters','Deadlines','Small business','IRS letters','Deductions','Deadlines'];
-  const vids=[['TikTok','Dec 16',0,48200],['Instagram','Nov 14',1,31500],['TikTok','Dec 11',-1,27900],['Facebook','Oct 15',4,19400],['TikTok','Nov 9',1,16800],['Instagram','Oct 10',2,12300],['YouTube','Dec 12',3,8600],['Facebook','Nov 8',2,5200]];
-  const draw=()=>{
-    const by={},bt={};for(const id of ['mvids','mtype','mtopic'])$(id).replaceChildren();
-    vids.forEach((vid,i)=>{
-      const[pl,d,k,v,mine]=vid,x=el('div',null,'vid'),t=el('div'),m=el('div',null,'chg'),b=el('i');
-      t.append(el('span','Sample video '+(i+1)),el('b',n(v)));const g=el('span',null,'tags');g.append(el('span',k<0?'Needs a type':labels[k],k<0?'top need':'top'),el('span',topics[i],'top topic'));m.append(el('span',pl+', '+d),g);
-      b.style.width=v/vids[0][3]*100+'%';x.append(t,m,b);$('mvids').append(x);
-      if(k<0||mine)x.append(picker(vid,i));
-      const l=k<0?'Unlabeled':labels[k];(by[l]=by[l]||[]).push(v);(bt[topics[i]]=bt[topics[i]]||[]).push(v)});
-    for(const[id,o]of[['mtype',by],['mtopic',bt]])bars(id,Object.entries(o).map(([t,v])=>[t,Math.round(v.reduce((a,b)=>a+b,0)/v.length)]).sort((a,b)=>b[1]-a[1]),'');
+  const min='2026-09-27',max='2026-12-19',plats=['TikTok','Instagram','Facebook','YouTube'],topics=['Deductions','Small business','IRS letters','Deadlines'];
+  const labels=['Lives Clip','Podcast Clip','General Lives Promotion','Podcast Promotion','Regular Video'];
+  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,pick=w=>{let x=rnd()*w.reduce((a,b)=>a+b),i=0;while((x-=w[i])>0)i++;return i};
+  const vids=Array.from({length:58},(_,i)=>{
+    const p=pick([4,3,2,1.4]),k=pick([4,3,2,2,3]),t=pick([3,3,2,2]),d=plus(min,Math.floor(i*84/58));
+    const v=Math.round([24,17,12,6][p]*[1.5,1.15,.6,.6,1][k]*[1.3,1,1.1,.8][t]*(.6+i/80)*(.4+rnd()*1.3)*10)*100;
+    return{p:plats[p],k,t:topics[t],d,v,e:Math.round(v*(.03+rnd()*.035)),s:Math.round(v*(.002+rnd()*.005))}}).sort((a,b)=>b.v-a.v);
+  vids.forEach((x,i)=>x.name='Sample video '+(i+1));for(const i of[2,20,33])vids[i].k=-1;
+  const sum=a=>a.reduce((x,y)=>x+y,0),type=x=>x.k<0?'Unlabeled':labels[x.k],count=k=>k+(k===1?' video':' videos');
+  const group=(rows,key)=>{const o={};rows.forEach(x=>(o[key(x)]=o[key(x)]||[]).push(x.v));return Object.entries(o).map(([l,v])=>({l,c:v.length,sum:sum(v),avg:Math.round(sum(v)/v.length)}))};
+  const none=()=>el('p','No videos were posted in these dates.','empty');
+  const bars=(id,rows)=>{$(id).replaceChildren(...rows.length?rows.map(([l,p,txt])=>{const b=el('div',null,'hb'),t=el('div'),i=el('i');t.append(el('span',l),el('span',txt));i.style.width=p/rows[0][1]*100+'%';b.append(t,i);return b}):[none()])};
+  const cur={};const within=id=>vids.filter(x=>x.d>=cur[id][0]&&x.d<=cur[id][1]);
+
+  const videos=()=>{
+    const rows=within('v'),top=rows.slice(0,8);$('mvids').replaceChildren(...rows.length?[]:[none()]);
+    for(const o of top){
+      const x=el('div',null,'vid'),t=el('div'),m=el('div',null,'chg'),b=el('i'),g=el('span',null,'tags');
+      t.append(el('span',o.name),el('b',n(o.v)));g.append(el('span',o.k<0?'Needs a type':labels[o.k],o.k<0?'top need':'top'),el('span',o.t,'top topic'));m.append(el('span',o.p+', '+fmt(o.d,{month:'short',day:'numeric'})),g);
+      b.style.width=o.v/top[0].v*100+'%';x.append(t,m,b);if(o.k<0||o.mine)x.append(picker(o));$('mvids').append(x)}
+    if(rows.length>8)$('mvids').append(el('p','Showing the top 8 of '+count(rows.length)+'.','empty'));
   };
-  const picker=(vid,i)=>{
+  const totals=()=>{
+    const rows=within('t'),v=sum(rows.map(x=>x.v)),[f,t]=cur.t;$('kpis').replaceChildren();$('mviews').replaceChildren();
+    for(const[l,x]of[['Views',n(v)],['Engagement rate',v?(sum(rows.map(x=>x.e))/v*100).toFixed(1)+'%':'–'],['Shares',n(sum(rows.map(x=>x.s)))],['Videos posted',n(rows.length)]]){const d=el('div');d.append(el('div',x,'num'),el('div',l,'chg'));$('kpis').append(d)}
+    if(!rows.length)return $('mviews').append(none());
+    const pts=[];for(let w=plus(f,-day(f).getDay());w<=t;w=plus(w,7))pts.push({d:w<f?f:w,v:sum(rows.filter(x=>x.d>=w&&x.d<plus(w,7)).map(x=>x.v))});
+    const svg=document.createElementNS(NS,'svg'),tip=el('div',null,'tip');tip.hidden=true;svg.setAttribute('role','img');svg.setAttribute('tabindex','0');svg.setAttribute('aria-label','Sample chart of views by the week videos were posted');
+    $('mviews').append(svg,tip);new ResizeObserver(()=>chart(svg,tip,'Views',pts)).observe(svg);
+  };
+  const working=()=>{
+    const rows=within('w'),by=(key,s)=>group(rows,key).sort((a,b)=>b[s]-a[s]),P=by(x=>x.p,'sum'),T=by(type,'avg'),S=by(x=>x.t,'avg'),all=sum(rows.map(x=>x.v));
+    bars('mplat',P.map(x=>[x.l,x.sum,Math.round(x.sum/all*100)+'%']));
+    for(const[id,a]of[['mtype',T],['mtopic',S]])bars(id,a.map(x=>[x.l+' ('+x.c+')',x.avg,n(x.avg)]));
+    $('best').replaceChildren(el('h3','Best in these dates'));if(!rows.length)return $('best').append(none());
+    const dl=el('dl'),bt=T.find(x=>x.l!=='Unlabeled'),avg=x=>n(x.avg)+' average, '+count(x.c);
+    for(const[k,v,s]of[['Top video',rows[0].name,n(rows[0].v)+' views'],['Top platform',P[0].l,n(P[0].sum)+' views'],['Best type',bt?bt.l:'None labeled yet',bt?avg(bt):''],['Best topic',S[0].l,avg(S[0])]]){const d=el('div');d.append(el('dt',k),el('dd',v),el('dd',s));dl.append(d)}
+    $('best').append(dl);
+  };
+  const picker=o=>{
     const f=el('form',null,'pick'),s=el('select'),q=el('input'),go=el('button','Add type');
-    s.setAttribute('aria-label','Content type for sample video '+(i+1));q.setAttribute('aria-label','New type name');q.placeholder='New type name';q.maxLength=40;q.required=true;q.hidden=go.hidden=true;
-    s.append(new Option('Choose a type',-1),...labels.map((l,j)=>new Option(l,j)),new Option('+ Add a new type','new'));s.value=vid[2];
-    const set=k=>{vid[2]=k;vid[4]=true;draw();$('mvids').children[i].querySelector('select').focus()};
+    s.setAttribute('aria-label','Content type for '+o.name);q.setAttribute('aria-label','New type name');q.placeholder='New type name';q.maxLength=40;q.required=true;q.hidden=go.hidden=true;
+    s.append(new Option('Choose a type',-1),...labels.map((l,j)=>new Option(l,j)),new Option('+ Add a new type','new'));s.value=o.k;s.dataset.v=o.name;
+    const set=k=>{o.k=k;o.mine=true;videos();working();document.querySelector(`[data-v="${o.name}"]`).focus()};
     s.onchange=()=>{const nw=s.value==='new';q.hidden=go.hidden=!nw;if(nw)q.focus();else set(+s.value)};
     f.onsubmit=e=>{e.preventDefault();const name=q.value.trim();if(!name)return;let k=labels.findIndex(l=>l.toLowerCase()===name.toLowerCase());if(k<0)k=labels.push(name)-1;set(k)};
     f.append(s,q,go);return f;
   };
-  draw();
+  const sets=[['v','vrange',videos],['t','trange',totals],['w','wrange',working]].map(([id,host,draw])=>dates($(host),min,max,(f,t)=>{cur[id]=[f,t];draw()}));
+  dates($('arange'),min,max,(f,t,mode)=>sets.forEach(s=>s(f,t,mode)),true);
   ['Which type and topic got the most views this week, and why.','The best day and time to post on each platform.','One thing to try next week.'].forEach(t=>$('mtips').append(el('li',t)));
 }
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
