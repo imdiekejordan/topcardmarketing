@@ -1,0 +1,16 @@
+/* Buyer pages: industry, pricing, comparison and problem pages */
+#buyer-hero{background:linear-gradient(transparent 60%,#000),linear-gradient(#212121 1px,transparent 1px) 0 0/50px 50px,linear-gradient(90deg,#212121 1px,transparent 1px) 0 0/50px 50px,#000;padding:90px 16px 80px}
+.buyer-wrap{max-width:800px;margin:0 auto}
+#buyer-hero .buyer-wrap{display:flex;flex-direction:column;gap:22px}
+#buyer-hero .smol a{color:var(--primary)}#buyer-hero .content{font-size:18px}
+#buyer-body{background:#fff;padding:24px 16px 48px;font:400 17px/1.65 Inter,sans-serif;color:#000}
+#buyer-body h2{font:700 26px/1.25 Montserrat,sans-serif;margin:44px 0 14px}
+#buyer-body p{margin:0 0 16px}#buyer-body ul,#buyer-body ol{margin:0 0 16px;padding-left:22px}#buyer-body li{margin-bottom:10px}
+#buyer-body a{color:#145C3C;font-weight:600}
+#buyer-body blockquote{margin:0 0 20px;padding:24px;background:#f2f7f4;border-radius:10px}#buyer-body blockquote p{margin:0 0 12px}#buyer-body blockquote footer{font-weight:600}
+.buyer-table{overflow-x:auto;margin:0 0 18px}.buyer-table table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+.buyer-table th,.buyer-table td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid #d9d9d9}.buyer-table thead th{border-bottom:2px solid #000}
+.buyer-source{font-size:14px;color:#555}
+#faq{padding-top:32px}
+#cta .cta-panel{grid-template-columns:1fr}
+@media(max-width:600px){#buyer-hero{padding:56px 16px 48px}.buyer-table table{font-size:14px;line-height:1.4}.buyer-table th,.buyer-table td{padding:10px 8px 10px 0}}
