@@ -156,3 +156,9 @@ body {
     background-color: var(--primary);
     color: #000000;
 }
+
+/* Links inside the dark service intro box */
+#about p a {
+  color: #55E6A5;
+  text-decoration: underline;
+}
