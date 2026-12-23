@@ -172,10 +172,26 @@
 }
 #footer .footer-copyright {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-top: 60px;
   border-top: 1px solid #1f3127;
   width: 100%;
   justify-content: center;
+}
+#footer .footer-local {
+  font-family: Jost, -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: white;
+  max-width: 1200px;
+  width: 100%;
+}
+#footer .footer-local a {
+  color: white;
+}
+#footer .footer-local a:hover {
+  color: #55E6A5;
 }
 #footer .copyright-text {
   font-family: Jost, -apple-system, Roboto, Helvetica, sans-serif;
