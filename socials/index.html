@@ -45,7 +45,21 @@ th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);whit
 th:first-child,td:first-child{text-align:left;padding-left:0}
 a{color:var(--mint)}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-@media(max-width:700px){#cards{grid-template-columns:minmax(0,1fr)}.bar{margin-bottom:32px}}
+#table th:first-child,#table td:first-child{position:sticky;left:0;background:#000}
+@media(max-width:700px){
+.in{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.bar{padding-block:12px;margin-bottom:24px}.logo{height:34px}
+header{padding-bottom:20px}.big{font-size:clamp(52px,18vw,84px);margin:8px 0 6px}
+main{padding-block:16px 40px}section+section{margin-top:36px}
+h2{font-size:22px}.note{font-size:15px;margin:6px 0 16px}
+#cards{grid-template-columns:minmax(0,1fr);gap:12px}
+article{padding:16px;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:12px}
+article .num{font-size:26px;margin:0;text-align:right}article .chg{grid-column:1/-1;font-size:14px;text-align:right}
+article .plot{grid-column:1/-1;margin-top:0}svg{height:150px}
+form div{flex-direction:column;max-width:none}input{flex:none;width:100%}input,button{min-height:50px}
+#table{font-size:14px}th,td{padding:10px 7px}
+#posts td:first-child{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -76,7 +90,7 @@ const sv=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e
 const short=v=>v>=1000?+(v/1000).toFixed(2)+'K':n(v);
 
 function chart(svg,tip,name,pts){
-  const w=svg.clientWidth,H=190,L=46,R=10,T=26,B=26;if(!w)return;
+  const w=svg.clientWidth,H=svg.clientHeight||190,L=52,R=10,T=26,B=26;if(!w)return;
   svg.replaceChildren();
   const xs=pts.map(p=>+day(p.d)),max=Math.max(...pts.map(p=>p.v)),min=Math.min(...pts.map(p=>p.v));
   // Slow-growing accounts would look flat from zero, so zoom in and label the axis.
@@ -93,7 +107,7 @@ function chart(svg,tip,name,pts){
   let at=pts.length-1;
   const put=i=>{dot.setAttribute('cx',X(xs[i]));dot.setAttribute('cy',Y(pts[i].v))};put(at);
   const show=i=>{at=i;put(i);const x=X(xs[i]);rule.setAttribute('x1',x);rule.setAttribute('x2',x);rule.setAttribute('visibility','visible');
-    tip.hidden=false;tip.textContent=fmt(pts[i].d)+': '+n(pts[i].v);tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x-tip.offsetWidth/2))+'px'};
+    tip.hidden=false;tip.style.left=0;tip.textContent=fmt(pts[i].d)+': '+n(pts[i].v);tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x-tip.offsetWidth/2))+'px'};
   const hide=()=>{at=pts.length-1;put(at);rule.setAttribute('visibility','hidden');tip.hidden=true};
   svg.onpointermove=svg.onpointerdown=e=>{const x=e.clientX-svg.getBoundingClientRect().left;let b=0;xs.forEach((t,i)=>{if(Math.abs(X(t)-x)<Math.abs(X(xs[b])-x))b=i});show(b)};
   svg.onpointerleave=svg.onblur=hide;
