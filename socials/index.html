@@ -90,13 +90,13 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 @media(max-width:700px){.dp{max-width:340px}}
 </style>
 </head>
-<body class="locked">
+<body>
 <header><div class="bar"><div class="in"><a class="home" href="https://topcardmarketing.com/"><img class="logo" src="logo.png" alt="Top Card Marketing home"></a></div></div>
 <div class="in gate">
 <h1 id="client">Client socials</h1>
 <div class="big" id="total"></div>
-<p id="lede">Enter the password to see this page.</p>
-<form id="lock"><label for="pw">Password</label><div><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" required><button id="go">Open</button></div><p id="err" role="alert"></p></form>
+<p id="lede">Loading…</p>
+<form id="lock" hidden><label for="pw">Password</label><div><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" required><button id="go">Open</button></div><p id="err" role="alert"></p></form>
 </div></header>
 <main class="in" id="main" hidden>
 <section><h2>Followers by platform</h2>
@@ -266,6 +266,10 @@ async function unlock(pw){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(e.salt),iterations:e.iter},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(e.iv)},key,bytes(e.ct))));
 }
+/* Password screen. To turn it back on: set LOCKED to true and delete data.json (data.enc.json is the locked copy). */
+const LOCKED=false;
+if(LOCKED){document.body.classList.add('locked');$('lock').hidden=false;$('lede').textContent='Enter the password to see this page.'}
+else fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('load');return r.json()}).then(render).catch(()=>{if($('main').hidden)$('lede').textContent='The numbers couldn’t load. Refresh to try again.'});
 $('lock').onsubmit=async ev=>{
   ev.preventDefault();$('go').disabled=true;$('err').textContent='';let D;
   try{D=await unlock($('pw').value.trim())}
