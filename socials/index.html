@@ -49,15 +49,16 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .tag{display:inline-block;vertical-align:middle;font:600 13px/1 Inter,sans-serif;text-transform:none;color:#000;background:#FFD166;border-radius:5px;padding:5px 8px;margin-left:6px}
 .banner{margin:56px 0 0;border:1px dashed #FFD166;border-radius:10px;padding:14px 18px}.banner b{color:#FFD166}#mock .banner+section{margin-top:36px}
 #kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:28px}#kpis .num{font-size:32px;margin:0}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px}
 .hb{margin-top:16px}.hb div{display:flex;justify-content:space-between;gap:12px}.hb i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--mint);margin-top:6px}
 .vid{padding:14px 0;border-bottom:1px solid var(--line)}.vid:first-child{padding-top:0}.vid:last-child{border:0;padding-bottom:0}.vid>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.vid b{font-variant-numeric:tabular-nums}.vid .chg{font-size:14px;margin-top:2px}.vid i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--mint);margin-top:8px}.top{font-style:normal;color:var(--mint);border:1px solid #32A873;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.topic{color:#ddd;border-color:#777}
 .need{color:#000;background:#FFD166;border-color:#FFD166}
 .pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.pick select,.pick input{flex:1 1 200px;width:auto;min-height:46px;font:16px Inter,sans-serif;background:#000;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:10px}.pick [hidden]{display:none}.pick select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mtips{margin:16px 0 0;padding-left:20px;max-width:68ch}#mtips li{margin-bottom:10px}
 @media(max-width:700px){
 #kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#kpis .num{font-size:26px}.two{grid-template-columns:minmax(0,1fr);gap:12px}article.wide{display:block}.banner{margin-top:32px}
-#mposts td:first-child{white-space:normal}
+article .vid .chg{text-align:left;flex-direction:column;gap:6px}.tags{justify-content:flex-start}
 .in{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 .bar{padding-block:12px;margin-bottom:24px}.logo{height:34px}
 header{padding-bottom:20px}.big{font-size:clamp(52px,18vw,84px);margin:8px 0 6px}
@@ -89,9 +90,9 @@ form div{flex-direction:column;max-width:none}input{flex:none;width:100%}input,b
 <section id="realposts" hidden><h2>Top posts</h2><div id="posts"></div></section>
 <div id="mock">
 <p class="banner"><b>Everything below is a mock-up.</b> These numbers are made up to show the layout. Real ones will replace them once the accounts are connected.</p>
-<section id="mposts"><h2>Views per video <span class="tag">Sample</span></h2><p class="note">Most-viewed first. Labels will come from each video’s transcript. If none fit, the video stays unlabeled until you pick one or add a new one. Try it on Sample video 3; the mock-up doesn’t save changes.</p><article class="wide"><div id="mvids"></div></article></section>
+<section id="mposts"><h2>Views per video <span class="tag">Sample</span></h2><p class="note">Most-viewed first. Each video gets a content type and a topic from its transcript. If no type fits, the video stays unlabeled until you pick one or add a new one. Try it on Sample video 3; the mock-up doesn’t save changes.</p><article class="wide"><div id="mvids"></div></article></section>
 <section><h2>Total views <span class="tag">Sample</span></h2><p class="note">All platforms, last 12 weeks.</p><div id="kpis"></div><article class="wide"><h3>Views per week</h3><div class="plot" id="mviews"></div></article></section>
-<section><h2>What’s working <span class="tag">Sample</span></h2><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Average views by label</h3><div id="mtype"></div></article></div></section>
+<section><h2>What’s working <span class="tag">Sample</span></h2><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Average views by type</h3><div id="mtype"></div></article><article class="wide"><h3>Average views by topic</h3><div id="mtopic"></div></article></div></section>
 <section><h2>Weekly takeaways <span class="tag">Sample</span></h2><ul id="mtips"></ul></section>
 </div>
 </main>
@@ -171,29 +172,29 @@ function mock(){
   $('mviews').append(svg,tip);new ResizeObserver(()=>chart(svg,tip,'Views',pts)).observe(svg);
   const bars=(id,rows,u='%')=>rows.forEach(([l,p])=>{const b=el('div',null,'hb'),t=el('div'),i=el('i');t.append(el('span',l),el('span',n(p)+u));i.style.width=p/rows[0][1]*100+'%';b.append(t,i);$(id).append(b)});
   bars('mplat',[['TikTok',46],['Instagram',27],['Facebook',19],['YouTube',8]]);
-  const labels=['Lives Clip','Podcast Clip','General Lives Promotion','Podcast Promotion'];
-  const vids=[['TikTok','Dec 16',0,48200],['Instagram','Dec 14',1,31500],['TikTok','Dec 11',-1,27900],['Facebook','Dec 15',0,19400],['TikTok','Dec 9',1,16800],['Instagram','Dec 10',2,12300],['YouTube','Dec 12',3,8600],['Facebook','Dec 8',2,5200]];
+  const labels=['Lives Clip','Podcast Clip','General Lives Promotion','Podcast Promotion','Regular Video'],topics=['Deductions','Small business','IRS letters','Deadlines','Small business','IRS letters','Deductions','Deadlines'];
+  const vids=[['TikTok','Dec 16',0,48200],['Instagram','Dec 14',1,31500],['TikTok','Dec 11',-1,27900],['Facebook','Dec 15',4,19400],['TikTok','Dec 9',1,16800],['Instagram','Dec 10',2,12300],['YouTube','Dec 12',3,8600],['Facebook','Dec 8',2,5200]];
   const draw=()=>{
-    const by={};$('mvids').replaceChildren();$('mtype').replaceChildren();
+    const by={},bt={};for(const id of ['mvids','mtype','mtopic'])$(id).replaceChildren();
     vids.forEach((vid,i)=>{
       const[pl,d,k,v,mine]=vid,x=el('div',null,'vid'),t=el('div'),m=el('div',null,'chg'),b=el('i');
-      t.append(el('span','Sample video '+(i+1)),el('b',n(v)));m.append(el('span',pl+', '+d),el('span',k<0?'Needs a label':labels[k],k<0?'top need':'top'));
+      t.append(el('span','Sample video '+(i+1)),el('b',n(v)));const g=el('span',null,'tags');g.append(el('span',k<0?'Needs a type':labels[k],k<0?'top need':'top'),el('span',topics[i],'top topic'));m.append(el('span',pl+', '+d),g);
       b.style.width=v/vids[0][3]*100+'%';x.append(t,m,b);$('mvids').append(x);
       if(k<0||mine)x.append(picker(vid,i));
-      const l=k<0?'Unlabeled':labels[k];(by[l]=by[l]||[]).push(v)});
-    bars('mtype',Object.entries(by).map(([t,v])=>[t,Math.round(v.reduce((a,b)=>a+b,0)/v.length)]).sort((a,b)=>b[1]-a[1]),'');
+      const l=k<0?'Unlabeled':labels[k];(by[l]=by[l]||[]).push(v);(bt[topics[i]]=bt[topics[i]]||[]).push(v)});
+    for(const[id,o]of[['mtype',by],['mtopic',bt]])bars(id,Object.entries(o).map(([t,v])=>[t,Math.round(v.reduce((a,b)=>a+b,0)/v.length)]).sort((a,b)=>b[1]-a[1]),'');
   };
   const picker=(vid,i)=>{
-    const f=el('form',null,'pick'),s=el('select'),q=el('input'),go=el('button','Add label');
-    s.setAttribute('aria-label','Label for sample video '+(i+1));q.setAttribute('aria-label','New label name');q.placeholder='New label name';q.maxLength=40;q.required=true;q.hidden=go.hidden=true;
-    s.append(new Option('Choose a label',-1),...labels.map((l,j)=>new Option(l,j)),new Option('+ Add a new label','new'));s.value=vid[2];
+    const f=el('form',null,'pick'),s=el('select'),q=el('input'),go=el('button','Add type');
+    s.setAttribute('aria-label','Content type for sample video '+(i+1));q.setAttribute('aria-label','New type name');q.placeholder='New type name';q.maxLength=40;q.required=true;q.hidden=go.hidden=true;
+    s.append(new Option('Choose a type',-1),...labels.map((l,j)=>new Option(l,j)),new Option('+ Add a new type','new'));s.value=vid[2];
     const set=k=>{vid[2]=k;vid[4]=true;draw();$('mvids').children[i].querySelector('select').focus()};
     s.onchange=()=>{const nw=s.value==='new';q.hidden=go.hidden=!nw;if(nw)q.focus();else set(+s.value)};
     f.onsubmit=e=>{e.preventDefault();const name=q.value.trim();if(!name)return;let k=labels.findIndex(l=>l.toLowerCase()===name.toLowerCase());if(k<0)k=labels.push(name)-1;set(k)};
     f.append(s,q,go);return f;
   };
   draw();
-  ['Which label got the most views this week, and why.','The best day and time to post on each platform.','One thing to try next week.'].forEach(t=>$('mtips').append(el('li',t)));
+  ['Which type and topic got the most views this week, and why.','The best day and time to post on each platform.','One thing to try next week.'].forEach(t=>$('mtips').append(el('li',t)));
 }
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pw){
