@@ -42,7 +42,7 @@ const data = async () => JSON.parse((await go('/api/data', { jar: admin })).text
 test.after(async () => { srv.close(); await pool.end(); });
 
 test('nothing shows without signing in', async () => {
-  assert.equal((await go('/')).to, '/login'); assert.equal((await go('/api/data')).status, 401); assert.equal((await go('/admin')).to, '/login');
+  assert.equal((await go('/')).to, '/login'); assert.equal((await go('/api/data')).status, 401); assert.equal((await go('/admin')).to, '/login'); assert.equal((await go('/terms')).status, 200);
   assert.equal((await go('/api/data', { jar: admin.slice(0, -3) + 'abc' })).status, 401);
   assert.equal((await go('/login', { body: { password: 'wrong' } })).status, 401);
 });

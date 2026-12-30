@@ -26,6 +26,13 @@ app.use(express.urlencoded({ extended: false, limit: '10kb' }), express.json({ l
 for (const f of ['logo.png', 'favicon.png']) app.get('/' + f, (q, r) => r.set('Cache-Control', 'public, max-age=86400').sendFile(new URL('./views/' + f, import.meta.url).pathname));
 app.get('/robots.txt', (q, r) => r.type('text').send('User-agent: *\nDisallow: /\n'));
 
+// Public on purpose: the platforms ask for a terms link.
+app.get('/terms', (req, res) => res.send(layout('Terms', `<h1>Terms</h1><p>Socials Dashboard is a private reporting tool run by Top Card Marketing for its own clients.</p>
+<p>It reads follower counts and video stats from social accounts whose owner has connected them. It can’t post, edit or delete anything on those accounts.</p>
+<p>The numbers are used only to report on that client’s own content, and are shown only to people with a password. We don’t sell them.</p>
+<p>An account owner can stop access at any time in their YouTube, Facebook, Instagram or TikTok settings, or by asking us to disconnect the account and delete its stats.</p>
+<p>The numbers come from each platform and can be late or incomplete.</p><p>Questions: Top Card Marketing, 320-223-2731. <a href="https://topcardmarketing.com/privacy-policy">Privacy policy</a></p>`)));
+
 const loginPage = err => layout('Sign in', `<h1>Sign in</h1><form method="post" action="/login"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus><button>Open</button>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}</form>`);
 app.get('/login', (req, res) => req.role ? res.redirect('/') : res.send(loginPage()));
 app.post('/login', (req, res) => {
