@@ -33,3 +33,8 @@ test('nothing posted, and long gaps', () => {
   assert.match(text(summarize(D([v('2026-11-05', 10)]), r, '2026-12-31')), /Nothing was posted here\. The month before had 1 video/);
   assert.match(text(summarize(D([v('2026-12-01', 10), v('2026-12-20', 10)]), r, '2026-12-31')), /18 days in a row, Dec 2 to Dec 19/);
 });
+test('a weak topic is only blamed after several different hooks', () => {
+  const make = hooks => { const old = [...Array(24)].map((_, i) => v(add('2026-08-01', i * 4), i % 2 ? 1000 : 200, { topic: i % 2 ? 'Meals' : 'Travel', hook: i % 2 ? 'Story' : hooks[(i / 2) % hooks.length] })); return text(summarize(D([...old, ...[1, 5, 9, 13].map(d => v(add('2026-12-01', d), 200, { topic: 'Travel', hook: hooks[0] }))]), r, '2026-12-31')); };
+  assert.match(make(['Question', 'Warning', 'News']), /Travel videos usually get 200 views.*3 different hooks, so it looks like the topic itself/); 
+  const one = make(['Question']); assert.doesNotMatch(one, /Travel videos/); assert.match(one, /used Question as the hook/);
+});

@@ -5,7 +5,7 @@ if (!/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '')) throw Error(
 Object.assign(process.env, { YOUTUBE_CLIENT_ID: 'yi', YOUTUBE_CLIENT_SECRET: 'ys', META_APP_ID: 'mi', META_APP_SECRET: 'ms', TIKTOK_CLIENT_KEY: 'tk', TIKTOK_CLIENT_SECRET: 'ts', ADMIN_PASSWORD: 'admin-password-1', CLIENT_PASSWORD: 'client-password-1', BASE_URL: 'https://dash.test' });
 const { app } = await import('../server.js'), { pool, q, setup } = await import('../lib/db.js'), { sync } = await import('../lib/sync.js'), { decrypt } = await import('../lib/auth.js');
 const real = fetch, day = 864e5, ago = d => new Date(Date.now() - d * day), iso = d => ago(d).toISOString();
-let hits = [], broken = {}, tkRefresh = 'r1', pages = 1, scope = 'https://www.googleapis.com/auth/youtube.readonly';
+let asked = [], claude = null, hits = [], broken = {}, tkRefresh = 'r1', pages = 1, scope = 'https://www.googleapis.com/auth/youtube.readonly';
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status });
 globalThis.fetch = async (url, opt = {}) => {
   const u = new URL(url), p = u.pathname, s = u.searchParams, body = String(opt.body || '');
@@ -26,6 +26,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (p === '/v2/oauth/token/') { if (new Request(url, opt).headers.get('content-type') !== 'application/x-www-form-urlencoded') return J({ error: 'invalid_request', error_description: 'The request parameters are malformed.' }, 400); const n = new URLSearchParams(body); if (n.get('grant_type') === 'refresh_token') { if (n.get('refresh_token') !== tkRefresh) return J({ error: 'invalid_grant', error_description: 'Refresh token is invalid' }); tkRefresh = 'r' + (+tkRefresh.slice(1) + 1); } return J({ access_token: 'ta', refresh_token: tkRefresh }); }
   if (p === '/v2/user/info/') return J({ data: { user: { display_name: 'trtg', follower_count: 114100 } }, error: { code: 'ok' } });
   if (p === '/v2/video/list/') return J({ data: JSON.parse(body).cursor ? { videos: [{ id: 't2', title: 'old', create_time: ago(800) / 1000 | 0, view_count: 5 }], has_more: true, cursor: 9 } : { videos: [{ id: 't1', title: '', video_description: 'Hi', create_time: ago(5) / 1000 | 0, share_url: 'https://www.tiktok.com/x', view_count: 50, like_count: 1, comment_count: 2, share_count: 3 }], has_more: true, cursor: 7 }, error: { code: 'ok' } });
+  if (u.hostname === 'api.anthropic.com') { asked.push(JSON.parse(body)); return claude(); }
   if (p.endsWith('/oauth/access_token')) return J({ access_token: 'fa' });
   if (p.endsWith('/me/accounts')) return J({ data: [{ id: 'P1', name: 'Real Tax', access_token: 'p1' }, { id: 'P2', name: 'Other', access_token: 'p2' }].slice(0, pages) });
   if (p.endsWith('/P1')) return J({ followers_count: 112500, instagram_business_account: { id: 'IG' } });
@@ -135,6 +136,24 @@ test('TikToks can be matched by hand, marked as only on TikTok, and undone', asy
   await set({}); assert.deepEqual((await pairs()).t1, { platform: null, id: null, by: 'you' }); assert.equal((await text()).text, null);
   assert.equal((await set({ platform: 'Facebook', other: 'gone' })).status, 404);
   await set({ undo: true }); assert.equal((await pairs()).t1.by, 'name'); assert.equal((await text()).source, 'Same video on Facebook');
+});
+test('labels: suggested once per transcript, counted only after someone confirms', async () => {
+  const { label } = await import('../lib/labels.js'), list = async (s = '') => JSON.parse((await go('/api/labels' + s, { jar: admin })).text);
+  await label(); assert.equal(asked.length, 0); assert.match((await go('/admin/panel', { jar: admin })).text, /Labeling is off/);
+  process.env.ANTHROPIC_API_KEY = 'k'; claude = () => J({ error: { message: 'Your credit balance is too low' } }, 400); await label();
+  assert.match((await go('/admin/panel', { jar: admin })).text, /credit balance/); assert.equal((await list()).rows.length, 0);
+  const answer = { hook: 'bold claim', hook_text: 'Stop overpaying.', topic: 'meals', type: 'Regular Video', cta: 'Follow', cta_text: 'Follow for more.' };
+  claude = () => J({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(answer) }] }); asked = []; await label();
+  const texts = (await q(`select count(distinct text)::int n from transcripts where text<>''`))[0].n; assert.equal(asked.length, texts); assert.equal(asked[0].model, 'claude-haiku-5-5');
+  await label(); assert.equal(asked.length, texts);
+  const r = await list(), one = r.rows.find(x => x.videos.some(v => v.id === 'f1')); assert.ok(one.videos.some(v => v.id === 't1')); assert.deepEqual([one.hook, one.topic], ['Bold claim', 'Meals']);
+  assert.equal((await data()).videos.find(v => v.id === 'f1').hook, null);
+  const send = (items, jar = admin) => go('/api/labels', { jar, json: { items } });
+  assert.equal((await send([{ key: one.key, hook: '', topic: 'x', type: 'y', cta: 'z' }])).status, 400); assert.equal((await send([], client)).status, 403); assert.equal((await go('/api/labels', { jar: client })).status, 403);
+  assert.equal((await send([{ key: one.key, hook: 'Question', topic: 'Lunch', type: 'Regular Video', cta: 'Follow' }])).status, 200);
+  const v = (await data()).videos; for (const id of ['f1', 't1']) assert.deepEqual([v.find(x => x.id === id).hook, v.find(x => x.id === id).topic, v.find(x => x.id === id).cta], ['Question', 'Lunch', 'Follow']);
+  assert.equal((await list('?show=confirmed')).rows[0].topic, 'Lunch'); assert.ok((await list()).options.topic.includes('Lunch'));
+  await q(`update videos set hook=null, topic=null where id='t1'`); await label(); assert.equal((await data()).videos.find(x => x.id === 't1').hook, 'Question');
 });
 test('disconnect clears everything pulled for that account', async () => {
   await go('/admin/youtube/remove', { jar: admin, body: { a: 1 } }); const d = await data();

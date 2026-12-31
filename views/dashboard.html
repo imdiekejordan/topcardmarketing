@@ -90,6 +90,7 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 .dp input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}.dp input::-webkit-date-and-time-value{text-align:left;margin:0}
 @media(max-width:700px){.dp{max-width:340px}}
 /* pages */
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:4px 0 20px}.parts label{font-size:14px;margin:0}.parts select,.parts input{display:block;width:100%;min-height:44px;margin-top:4px;font:16px Inter,sans-serif;background:#000;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:8px 10px}.parts input{margin-top:8px}.parts input[hidden]{display:none}.parts select:focus-visible{outline:3px solid #fff;outline-offset:2px}.quote{margin:8px 0 0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}@media(max-width:900px){.parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}@media(max-width:480px){.parts{grid-template-columns:minmax(0,1fr)}}
 #accts{max-width:760px;margin-top:20px}#accts article{display:block;margin:0 0 20px}#accts h3{margin-bottom:10px}#accts p{margin:0 0 14px}#accts form{margin:0}#accts .err{color:#FFD166;overflow-wrap:anywhere}#accts ul{margin:0;padding-left:20px}#accts li+li{margin-top:6px}
 #accts .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#accts details{flex-basis:100%}#accts summary{color:var(--soft)}#accts select{display:block;width:100%;font:16px Inter,sans-serif;background:#000;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:12px;margin-bottom:12px}
 #accts button,#accts .btn{display:inline-block;font:700 16px/1.3 Montserrat,sans-serif;background:var(--mint);color:#000;border:1px solid var(--mint);border-radius:7px;padding:12px 20px;min-height:0;text-decoration:none}#accts .quiet{background:none;color:#fff;border-color:#8a8a8a}#accts .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -117,7 +118,7 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <p id="lede">Loading…</p></div>
 </div></header>
 <main class="in" id="main" hidden>
-<nav id="tabs" aria-label="Pages"><a href="/">Summary</a><a href="/followers">Followers</a><a href="/videos">Videos</a><a href="/working">What’s working</a><a href="/matching" id="mnav" hidden>Match TikToks</a><a href="/admin" id="nav" hidden>Accounts</a></nav>
+<nav id="tabs" aria-label="Pages"><a href="/">Summary</a><a href="/followers">Followers</a><a href="/videos">Videos</a><a href="/working">What’s working</a><a href="/labels" id="lnav" hidden>Labels</a><a href="/matching" id="mnav" hidden>Match TikToks</a><a href="/admin" id="nav" hidden>Accounts</a></nav>
 <div data-page="/">
 <p class="note">Views are for videos posted in the period. Typical views is the middle video, so one big hit doesn’t skew it.</p>
 <section id="month"><h2>Month over month</h2></section>
@@ -135,10 +136,14 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <div id="live" hidden>
 <section id="mposts" data-page="/videos"><h2>Views per video</h2><p class="note">Videos without a content type stay unlabeled until someone picks one.<span id="skipped"></span></p><div id="vrange"></div><div class="ctl" id="vctl"></div><article class="wide"><div id="mvids"></div></article></section>
 <div data-page="/working"><section><h2>Total views</h2><div id="trange"></div><div id="kpis"></div><article class="wide"><h3>Views by week posted</h3><div class="plot" id="mviews"></div></article></section>
-<section><h2>What’s working</h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Typical views by type</h3><div id="mtype"></div></article><article class="wide" id="topicbox"><h3>Typical views by topic</h3><div id="mtopic"></div></article></div></section></div>
+<section><h2>What’s working</h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Typical views by type</h3><div id="mtype"></div></article><article class="wide" id="topicbox"><h3>Typical views by topic</h3><div id="mtopic"></div></article><article class="wide" id="hookbox"><h3>Typical views by hook</h3><div id="mhook"></div></article><article class="wide" id="ctabox"><h3>Total views by call to action</h3><p class="chg">Everyone who started the video. Some left before the ask.</p><div id="mcta"></div></article></div></section></div>
 </div>
 </div>
 <div data-page="/admin" hidden><section><h2>Accounts</h2><div id="accts" aria-live="polite"><p>Loading…</p></div></section></div>
+<div data-page="/labels" hidden>
+<section><h2>Labels</h2><p class="note">Claude read each transcript and suggested these. Fix anything that’s off, then confirm. Only confirmed labels count in the charts and notes, and they apply to every copy of the video.</p>
+<div class="ctl" id="lctl"></div><p id="lcount" aria-live="polite"></p><div id="llist"></div></section>
+</div>
 <div data-page="/matching" hidden>
 <section><h2>Match TikToks</h2><p class="note">TikTok doesn’t share what’s said in a video. Pick the same video on another platform, and this TikTok uses its transcript.</p>
 <div class="ctl" id="mctl"></div><p id="mcount" aria-live="polite"></p><div id="mlist"></div></section>
@@ -214,7 +219,7 @@ function render(D){
   const weeks=[last];for(let d=plus(last,-(day(last).getDay()||7));d>=D.dates[0];d=plus(d,-7))weeks.push(d);
   const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r};
   $('table').append(row(['Date',...P.map(p=>p.name)],'th'),...weeks.map(d=>row([fmt(d),...P.map(p=>{const q=p.pts.filter(q=>q.d<=d).at(-1);return q&&q.d>plus(d,-7)?n(q.v):'–'})],'td')));
-  $('nav').hidden=$('mnav').hidden=!D.admin;if(D.admin)matching(D);live(D);summary(D);
+  $('nav').hidden=$('mnav').hidden=$('lnav').hidden=!D.admin;if(D.admin){matching(D);labeling()}live(D);summary(D);
 }
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(s,k)=>{const d=day(s);d.setDate(d.getDate()+k);return iso(d)};
@@ -232,6 +237,30 @@ function dates(host,min,max,on,open){
     const c=x=>x<min?min:x>max?max:x;f=c(f);t=c(t);if(f>t){if(e.target===a)t=f;else f=t}if(f!==from||t!==to)set(f,t,'own');else{a.value=f;b.value=t}};
   a.onchange=b.onchange=a.onblur=b.onblur=own;
   set(min,max,'all');return set;
+}
+async function labeling(){
+  const PARTS=[['hook','Hook','hook_text'],['topic','Topic'],['type','Type of video'],['cta','Call to action','cta_text']];let show='waiting',O;
+  const l=el('label','Show'),pick=el('select');pick.append(new Option('Needs review','waiting'),new Option('Confirmed','confirmed'));pick.onchange=()=>{show=pick.value;load()};l.append(pick);$('lctl').append(l);
+  const save=items=>fetch('/api/labels',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items})}).then(r=>r.ok).catch(()=>false);
+  const card=r=>{
+    const a=el('article',null,'wide mt'),v=r.videos[0],h=el('h3'),ok=/^https:\/\//.test(v.link||''),t=el(ok?'a':'span',v.title);if(ok){t.href=v.link;t.target='_blank';t.rel='noopener'}h.append(t);
+    a.append(h,el('p',fmt(v.day)+'. '+r.videos.map(x=>x.platform+(x.views==null?'':' '+n(x.views)+' views')).join(', '),'chg'));
+    const g=el('div',null,'parts'),val={};a.value=()=>({key:r.key,...Object.fromEntries(PARTS.map(([k])=>[k,val[k]()]))});
+    for(const[k,name,said]of PARTS){const b=el('div'),lb=el('label',name),s=el('select'),i=el('input');s.append(...[...new Set([...O[k],r[k]])].filter(Boolean).map(x=>new Option(x,x)),new Option('+ Add a new one','\0'));s.value=r[k];i.hidden=true;i.maxLength=40;i.placeholder='New name';i.setAttribute('aria-label','New '+name.toLowerCase());
+      s.onchange=()=>{i.hidden=s.value!=='\0';if(!i.hidden)i.focus()};val[k]=()=>s.value==='\0'?i.value.trim():s.value;lb.append(s);b.append(lb,i);if(said&&r[said])b.append(el('p','“'+r[said].replace(/^["“”]+|["“”]+$/g,'')+'”','quote'));g.append(b)}
+    const go=el('button',show==='waiting'?'Looks right':'Save changes');go.type='button';go.onclick=async()=>{go.disabled=true;a.querySelector('.empty')?.remove();if(await save([a.value()])){if(show==='waiting'){const next=a.nextElementSibling;a.remove();next?.querySelector?.('button')?.focus({preventScroll:true});count(1);if(!$('llist').querySelector('article'))load()}else{go.disabled=false;go.textContent='Saved'}}else{go.disabled=false;a.append(el('p','That didn’t save. Check each part has a label, then try again.','empty'))}};
+    a.append(g,go,said(v));return a};
+  const said=v=>{const d=el('details',null,'said'),p=el('p','Loading…');d.append(el('summary','Transcript'),p);d.ontoggle=async()=>{if(!d.open||d.got)return;const r=await fetch('/api/transcript?'+new URLSearchParams({platform:v.platform,id:v.id})).then(r=>r.ok?r.json():null).catch(()=>null);d.got=!!r;p.textContent=r?r.text:'That didn’t load. Close this and open it again.'};return d};
+  let N={waiting:0,done:0};const count=k=>{N.waiting-=k;N.done+=k;$('lcount').textContent=n(N.waiting)+' to review, '+n(N.done)+' confirmed.';$('lnav').textContent='Labels'+(N.waiting?' ('+n(N.waiting)+')':'')};
+  const load=async(skip=0)=>{
+    const R=await fetch('/api/labels?'+new URLSearchParams({show,skip})).then(r=>r.ok?r.json():null).catch(()=>null);if(!R){$('lcount').textContent='The labels couldn’t load. Refresh to try again.';return}
+    O=R.options;N={waiting:R.waiting,done:R.done};count(0);const box=$('llist');if(!skip)box.replaceChildren();box.querySelector(':scope>.row')?.remove();box.append(...R.rows.map(card));
+    if(!box.querySelector('article')){box.append(el('p',show==='waiting'?'Nothing to review right now. New videos show up here after they have a transcript.':'None confirmed yet.','empty'));return}
+    const row=el('div',null,'row');
+    if(show==='waiting'){const all=el('button','Confirm all '+box.querySelectorAll('article').length+' on this page','more');all.type='button';all.onclick=async()=>{all.disabled=true;if(await save([...box.querySelectorAll('article')].map(a=>a.value()))){await load();$('lcount').scrollIntoView({block:'center'})}else{all.disabled=false;row.append(el('p','Some of those didn’t save. Check each part has a label, then try again.','empty'))}};row.append(all)}
+    else if((skip+10)<N.done){const m=el('button','Show 10 more','more');m.type='button';m.onclick=()=>load(skip+10);row.append(m)}
+    box.append(row)};
+  load();
 }
 async function matching(D){
   const M=await fetch('/api/matching').then(r=>r.ok?r.json():null).catch(()=>null);
@@ -293,7 +322,7 @@ async function accounts(){
   const html=await r.text();if(box.dataset.was!==html){box.dataset.was=html;box.innerHTML=html}
   if(html.includes('Getting the numbers now'))again=setTimeout(()=>location.pathname==='/admin'&&!box.querySelector('details[open]')&&accounts(),8000);
 }
-const go=path=>{const list=['/','/followers','/videos','/working','/matching','/admin'],at=list.includes(path)?path:'/';
+const go=path=>{const list=['/','/followers','/videos','/working','/matching','/labels','/admin'],at=list.includes(path)?path:'/';
   document.querySelectorAll('[data-page]').forEach(x=>x.hidden=!x.dataset.page.split(' ').includes(at));document.body.classList.toggle('sub',at!=='/'&&at!=='/followers');
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(at==='/admin')accounts()};
 $('tabs').onclick=e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));go(location.pathname)};
@@ -302,7 +331,7 @@ function live(D){
   const labels=D.types,all=D.videos.filter(x=>x.views!=null),off=D.videos.length-all.length;
   $('novids').hidden=all.length>0;$('live').hidden=!all.length;if(!all.length)return;
   if(off)$('skipped').textContent=` ${off===1?'1 video is':off+' videos are'} left out because the platform gave no view count.`;
-  const vids=all.map(x=>({key:x.platform+x.id,id:x.id,p:x.platform,k:labels.indexOf(x.type),t:x.topic,d:x.day,v:x.views,e:(x.likes||0)+(x.comments||0)+(x.shares||0),s:x.shares,name:x.title,link:x.link,w:x.words}));
+  const vids=all.map(x=>({key:x.platform+x.id,id:x.id,p:x.platform,k:labels.indexOf(x.type),t:x.topic,h:x.hook,c:x.cta,d:x.day,v:x.views,e:(x.likes||0)+(x.comments||0)+(x.shares||0),s:x.shares,name:x.title,link:x.link,w:x.words}));
   const days=vids.map(x=>x.d).sort(),min=days[0],now=iso(new Date()),max=now>days.at(-1)?now:days.at(-1);
   const sum=a=>a.reduce((x,y)=>x+y,0),type=x=>x.k<0?'Unlabeled':labels[x.k],count=k=>k+(k===1?' video':' videos');
   const group=(rows,key)=>{const o={};rows.forEach(x=>(o[key(x)]=o[key(x)]||[]).push(x.v));return Object.entries(o).map(([l,v])=>({l,c:v.length,sum:sum(v),avg:Math.round((v=>v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2)([...v].sort((a,b)=>a-b)))}))};
@@ -317,7 +346,7 @@ function live(D){
     const rows=within('v').filter(x=>(F.p==='all'||x.p===F.p)&&(F.k==='all'||x.k==F.k||x.mine)).sort(F.s==='new'?(a,b)=>b.d<a.d?-1:b.d>a.d?1:b.v-a.v:(a,b)=>b.v-a.v),top=rows.slice(0,F.n),most=Math.max(1,...top.map(x=>x.v));$('mvids').replaceChildren(...rows.length?[]:[none()]);
     for(const o of top){
       const x=el('div',null,'vid'),t=el('div'),m=el('div',null,'chg'),b=el('i'),g=el('span',null,'tags');
-      const ok=/^https:\/\//.test(o.link||''),nm=el(ok?'a':'span',o.name);if(ok){nm.href=o.link;nm.target='_blank';nm.rel='noopener'}t.append(nm,el('b',n(o.v)));g.append(el('span',o.k<0?'Needs a type':labels[o.k],o.k<0?'top need':'top'));if(o.t)g.append(el('span',o.t,'top topic'));m.append(el('span',o.p+', '+fmt(o.d)),g);
+      const ok=/^https:\/\//.test(o.link||''),nm=el(ok?'a':'span',o.name);if(ok){nm.href=o.link;nm.target='_blank';nm.rel='noopener'}t.append(nm,el('b',n(o.v)));g.append(el('span',o.k<0?'Needs a type':labels[o.k],o.k<0?'top need':'top'));if(o.t)g.append(el('span',o.t,'top topic'));if(o.h)g.append(el('span','Hook: '+o.h,'top topic'));if(o.c&&o.c!=='No call to action')g.append(el('span','CTA: '+o.c,'top topic'));m.append(el('span',o.p+', '+fmt(o.d)),g);
       b.style.width=o.v/most*100+'%';x.append(t,m,b);if(o.w)x.append(words(o));if(D.admin&&(o.k<0||o.mine))x.append(picker(o));$('mvids').append(x)}
     if(rows.length>top.length){const b=el('button','Show 25 more','more');b.type='button';b.onclick=()=>{F.n+=25;videos()};$('mvids').append(el('p','Showing '+top.length+' of '+n(rows.length)+' videos.','empty'),b)}
   };
@@ -333,6 +362,8 @@ function live(D){
     const rows=within('w'),by=(key,s)=>group(rows,key).sort((a,b)=>b[s]-a[s]),P=by(x=>x.p,'sum'),T=by(type,'avg'),S=group(rows.filter(x=>x.t),x=>x.t).sort((a,b)=>b.avg-a.avg),all=sum(rows.map(x=>x.v))||1;
     bars('mplat',P.map(x=>[x.l,x.sum,Math.round(x.sum/all*100)+'%']));
     for(const[id,a]of[['mtype',T],['mtopic',S]])bars(id,a.map(x=>[x.l+' ('+x.c+')',x.avg,n(x.avg)]));
+    const H=group(rows.filter(x=>x.h),x=>x.h).sort((a,b)=>b.avg-a.avg),C=group(rows.filter(x=>x.c),x=>x.c).sort((a,b)=>b.sum-a.sum);
+    bars('mhook',H.map(x=>[x.l+' ('+x.c+')',x.avg,n(x.avg)]));bars('mcta',C.map(x=>[x.l+' ('+x.c+')',x.sum,n(x.sum)]));$('hookbox').hidden=!H.length;$('ctabox').hidden=!C.length;
     $('topicbox').hidden=!S.length;$('best').replaceChildren(el('h3','Best in these dates'));if(!rows.length)return $('best').append(none());
     const dl=el('dl'),bt=T.find(x=>x.l!=='Unlabeled'),avg=x=>n(x.avg)+' typical views, '+count(x.c);
     for(const[k,v,s]of[['Top video',rows[0].name,n(rows[0].v)+' views'],['Top platform',P[0].l,n(P[0].sum)+' views'],['Best type',bt?bt.l:'None labeled yet',bt?avg(bt):''],...S.length?[['Best topic',S[0].l,avg(S[0])]]:[]]){const d=el('div');d.append(el('dt',k),el('dd',v),el('dd',s));dl.append(d)}

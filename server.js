@@ -6,6 +6,7 @@ import * as A from './lib/auth.js';
 import { q, setup, CLIENT } from './lib/db.js';
 import { platforms } from './lib/platforms.js';
 import { sync, syncDue, isRunning, DAYS } from './lib/sync.js';
+import { label, labelState, review, confirm } from './lib/labels.js';
 import { transcripts, state, counts, pairs, pair, dropForeign } from './lib/transcripts.js';
 const BASE = process.env.BASE_URL || 'https://topcard-socials-1a4a8c1da19c.herokuapp.com';
 const view = f => readFileSync(new URL('./views/' + f, import.meta.url), 'utf8');
@@ -31,7 +32,7 @@ app.get('/robots.txt', (q, r) => r.type('text').send('User-agent: *\nDisallow: /
 
 // Public on purpose: the platforms ask for a terms link.
 app.get('/terms', (req, res) => res.send(layout('Terms', `<h1>Terms</h1><p>Socials Dashboard is a private reporting tool run by Top Card Marketing for its own clients.</p>
-<p>It reads follower counts, video stats and captions from social accounts whose owner has connected them. When a video has no captions, it listens to the video and writes down what was said. It doesn’t post, edit or delete anything on those accounts.</p>
+<p>It reads follower counts, video stats and captions from social accounts whose owner has connected them. When a video has no captions, it listens to the video and writes down what was said. Claude, an AI service from Anthropic, reads those words to suggest labels for each video. It doesn’t post, edit or delete anything on those accounts.</p>
 <p>The numbers are used only to report on that client’s own content, and are shown only to people with a password. We don’t sell them.</p>
 <p>An account owner can stop access at any time in their YouTube, Facebook, Instagram or TikTok settings, or by asking us to disconnect the account and delete its stats.</p>
 <p>The numbers come from each platform and can be late or incomplete.</p><p>Questions: Top Card Marketing, 320-223-2731. <a href="https://topcardmarketing.com/privacy-policy">Privacy policy</a></p>`)));
@@ -54,7 +55,7 @@ app.get('/summary.js', (req, res) => res.type('js').send(view('summary.js')));
 app.get('/api/data', async (req, res) => {
   const [f, v, t] = await Promise.all([
     q('select platform, day::text, count from followers where client=$1 order by day', [CLIENT.id]),
-    q(`select platform, id, title, link, (posted_at at time zone 'America/Chicago')::date::text as day, views::float, likes::float, comments::float, shares::float, type, topic,
+    q(`select platform, id, title, link, (posted_at at time zone 'America/Chicago')::date::text as day, views::float, likes::float, comments::float, shares::float, type, topic, hook, cta,
        coalesce((select t.text <> '' from transcripts t where t.client=videos.client and t.platform=videos.platform and t.id=videos.id), false) as words from videos
        where client=$1 and posted_at > now() - interval '${DAYS} days' order by views desc nulls last`, [CLIENT.id]),
     q('select name from types where client=$1 order by pos', [CLIENT.id])]);
@@ -67,13 +68,18 @@ app.get('/photo', async (req, res) => {
   const [p] = await q(`select kind, body from photos where client=$1 order by array_position(array['Instagram','Facebook','YouTube'], platform) limit 1`, [CLIENT.id]);
   p ? res.type(p.kind).set('Cache-Control', 'private, max-age=3600').send(p.body) : res.status(404).end();
 });
-app.get('/matching', admin, (req, res) => res.send(view('dashboard.html')));
+app.get(['/matching', '/labels'], admin, (req, res) => res.send(view('dashboard.html')));
 app.get('/api/matching', admin, async (req, res) => res.json(await pairs()));
 app.post('/api/matching', admin, async (req, res) => {
   const { id, platform, other, undo } = req.body || {}, has = async (p, i) => (await q('select 1 from videos where client=$1 and platform=$2 and id=$3', [CLIENT.id, String(p), String(i)])).length;
   if (!await has('TikTok', id) || (!undo && platform && (platform === 'TikTok' || !await has(platform, other)))) return res.status(404).json({ error: 'That video isn’t here any more.' });
   await pair(String(id), undo ? undefined : platform ? { platform: String(platform), id: String(other) } : null);
   res.json({ ok: true });
+});
+app.get('/api/labels', admin, async (req, res) => res.json(await review(req.query.show === 'confirmed', Math.max(0, parseInt(req.query.skip) || 0))));
+app.post('/api/labels', admin, async (req, res) => {
+  const items = req.body?.items; if (!Array.isArray(items) || !items.length || items.length > 10) return res.status(400).json({ error: 'Nothing to save.' });
+  await confirm(items) ? res.json({ ok: true }) : res.status(400).json({ error: 'Pick a label for each part.' });
 });
 app.get('/api/transcript', async (req, res) => {
   const [t] = await q('select text, source from transcripts where client=$1 and platform=$2 and id=$3 and text is not null', [CLIENT.id, String(req.query.platform), String(req.query.id)]);
@@ -106,8 +112,9 @@ app.get('/admin/panel', admin, async (req, res) => {
     return `<article><h3>${esc(p.label)}</h3>${s}<div class="row">${b}</div></article>`;
   };
   const n = await counts(), st = state(), words = n.length ? `<article><h3>Transcripts</h3><p>${st.busy ? 'Working through them now. ' : ''}Newest videos go first, and the first run can take a day or more.</p><ul>${n.map(x => `<li><b>${esc(x.platform)}</b>: ${x.done} of ${x.total} videos${x.stuck ? `, ${x.stuck} couldn’t be read so far` : ''}</li>`).join('')}</ul>${st.problems.map(p => `<p class="err">${esc(p)}</p>`).join('')}</article>` : '';
+  const l = await labelState(), tags = `<article><h3>Labels</h3>${l.ready ? `<p>${l.busy ? 'Reading transcripts now. ' : ''}${l.waiting} ready to review, ${l.done} confirmed.</p>` : '<p>Labeling is off. It starts once a Claude API key is saved in Heroku as ANTHROPIC_API_KEY.</p>'}${l.problem ? `<p class="err">Claude: ${esc(l.problem)}</p>` : ''}</article>`;
   const err = A.verify(A.cookie(req, 'm'))?.text;
-  res.clearCookie('m', { path: '/' }).send(`${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<p>Numbers update twice a day.</p>${Object.entries(platforms).map(card).join('')}${words}<form method="post" action="/logout"><button class="quiet">Sign out</button></form>`);
+  res.clearCookie('m', { path: '/' }).send(`${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<p>Numbers update twice a day.</p>${Object.entries(platforms).map(card).join('')}${words}${tags}<form method="post" action="/logout"><button class="quiet">Sign out</button></form>`);
 });
 app.param('key', (req, res, next, key) => Object.hasOwn(platforms, key) ? next() : res.status(404).send('Not found'));
 app.post('/admin/:key/sync', admin, (req, res) => { sync(req.params.key); res.redirect(303, '/admin'); });
@@ -120,6 +127,7 @@ app.post('/admin/:key/remove', admin, async (req, res) => {
   await q('delete from photos where client=$1 and platform=any($2)', [CLIENT.id, p]);
   await q('delete from transcripts where client=$1 and platform=any($2)', [CLIENT.id, p]);
   await q('delete from videos where client=$1 and platform=any($2)', [CLIENT.id, p]);
+  await q('delete from labels l where client=$1 and not exists(select 1 from transcripts t where t.client=l.client and md5(t.text)=l.key)', [CLIENT.id]);
   await q(`delete from followers where client=$1 and platform=any($2) and source='api'`, [CLIENT.id, p]);
   res.redirect(303, '/admin');
 });
@@ -151,6 +159,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   await setup();
   await dropForeign();
   app.listen(process.env.PORT || 3000, () => console.log('running'));
-  const tick = () => syncDue().catch(e => console.error('schedule', e.message)).then(() => transcripts());
+  const tick = () => syncDue().catch(e => console.error('schedule', e.message)).then(() => { label(); transcripts(); });
   setTimeout(tick, 5000); setInterval(tick, 15 * 6e4);
 }

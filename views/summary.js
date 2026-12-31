@@ -41,7 +41,7 @@ export const change = (a, b) => a == null || !b ? null : (a - b) / b * 100;
 const pct = x => Math.abs(x) >= 1000 ? Math.round(Math.abs(x) / 100) + ' times' : Math.round(Math.abs(x)) + '%';
 const short = t => { t = t.replace(/#\S+/g, '').replace(/\s+/g, ' ').trim() || t; return '“' + (t.length > 60 ? t.slice(0, 57).trimEnd() + '…' : t) + '”'; };
 const many = (k, w) => `${n(k)} ${w}${k === 1 ? '' : 's'}`;
-const KINDS = { type: 'content', hook: 'hook', cta: 'call to action' };
+const KINDS = { type: 'content', hook: 'hook', cta: 'call to action', topic: 'topic' };
 
 function notes(D, p, r, now, was) {
   const out = [], mine = D.videos.filter(x => x.platform === p), dv = change(now.views, was.views), say = (tone, text, link) => out.push({ tone, text, link });
@@ -61,7 +61,10 @@ function notes(D, p, r, now, was) {
     const year = mine.filter(x => x.views != null && x.day < r.from && x.day >= add(r.from, -365)), base = median(year.map(x => x.views)), used = {};
     for (const x of pick(mine, p, r)) if (x[key]) used[x[key]] = (used[x[key]] || 0) + 1;
     const found = Object.entries(used).map(([name, c]) => { const h = year.filter(x => x[key] === name); return { name, c, k: h.length, m: median(h.map(x => x.views)) }; }).filter(x => x.k >= 5 && base && x.c >= Math.max(2, now.posted * .2)).map(x => ({ ...x, d: change(x.m, base) }));
-    for (const x of found.filter(x => x.d <= -30).sort((a, b) => b.c - a.c).slice(0, 2)) say('low', `${n(x.c)} of ${many(now.posted, 'video')} ${key === 'type' ? (x.c === 1 ? 'was ' : 'were ') + x.name : `used ${x.name} as the ${word}`}. That usually gets ${n(x.m)} views here, against ${n(base)} for a typical video.`);
+    // Low views usually point at the hook. Only blame a topic once it has done badly with several different hooks.
+    const hooks = name => new Set(year.filter(x => x.topic === name && x.hook).map(x => x.hook)).size;
+    if (key === 'topic') { for (const x of found.filter(x => x.d <= -30 && hooks(x.name) >= 3).slice(0, 1)) say('low', `${x.name} videos usually get ${n(x.m)} views here, against ${n(base)} for a typical video. That held with ${hooks(x.name)} different hooks, so it looks like the topic itself.`); }
+    else for (const x of found.filter(x => x.d <= -30).sort((a, b) => b.c - a.c).slice(0, 2)) say('low', `${n(x.c)} of ${many(now.posted, 'video')} ${key === 'type' ? (x.c === 1 ? 'was ' : 'were ') + x.name : `used ${x.name} as the ${word}`}. That usually gets ${n(x.m)} views here, against ${n(base)} for a typical video.`);
     for (const x of found.filter(x => x.d >= 30).sort((a, b) => b.d - a.d).slice(0, 1)) say('high', `${x.name} works well here${key === 'type' ? '' : ` as the ${word}`}. It usually gets ${n(x.m)} views, against ${n(base)}, and ${n(x.c)} of these used it.`);
   }
   if (now.rate != null && was.rate && now.posted >= 3 && now.rate < was.rate * .75) say('low', `Fewer people reacted. The engagement rate was ${now.rate.toFixed(1)}%, down from ${was.rate.toFixed(1)}%.`);
