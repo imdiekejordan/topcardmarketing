@@ -14,11 +14,13 @@ globalThis.fetch = async (url, opt = {}) => {
   for (const k in broken) if (u.href.includes(k)) return J(broken[k], 400);
   if (u.hostname === 'oauth2.googleapis.com') return J({ access_token: 'ya', refresh_token: 'yr' });
   if (p.endsWith('/channels')) return J({ items: [{ snippet: { title: 'TRTG' }, statistics: { subscriberCount: '2120' }, contentDetails: { relatedPlaylists: { uploads: 'U' } } }] });
-  if (p.endsWith('/playlistItems')) return J(s.get('pageToken') ? { items: [{ contentDetails: { videoId: 'y3', videoPublishedAt: iso(500) } }], nextPageToken: 'never' } : { items: [1, 2].map(i => ({ contentDetails: { videoId: 'y' + i, videoPublishedAt: iso(i) } })), nextPageToken: 'b' });
+  if (p.endsWith('/playlistItems')) return J(s.get('pageToken') ? { items: [{ contentDetails: { videoId: 'y3', videoPublishedAt: iso(800) } }], nextPageToken: 'never' } : { items: [1, 2].map(i => ({ contentDetails: { videoId: 'y' + i, videoPublishedAt: iso(i) } })), nextPageToken: 'b' });
+  if (u.hostname === 'youtubeanalytics.googleapis.com') { const rows = []; for (let d = new Date(s.get('startDate')); d <= new Date(s.get('endDate')); d = new Date(+d + day)) rows.push([d.toISOString().slice(0, 10), 2, 1]); return J({ rows }); }
+  if (p.endsWith('/P1/insights')) { const values = []; for (let d = new Date(s.get('since')); d < new Date(s.get('until')); d = new Date(+d + day)) values.push({ value: 300, end_time: new Date(+d + day).toISOString().slice(0, 10) + 'T08:00:00+0000' }); if ((new Date(s.get('until')) - new Date(s.get('since'))) / day > 90) return J({ error: { message: 'too long' } }, 400); return J({ data: [{ values }] }); }
   if (p.endsWith('/youtube/v3/videos')) return J({ items: s.get('id').split(',').map((id, i) => ({ id, snippet: { title: '<b>Tax & ' + id, publishedAt: iso(3) }, statistics: { viewCount: '100' }, status: { privacyStatus: i ? 'private' : 'public' } })) });
   if (p === '/v2/oauth/token/') { if (new Request(url, opt).headers.get('content-type') !== 'application/x-www-form-urlencoded') return J({ error: 'invalid_request', error_description: 'The request parameters are malformed.' }, 400); const n = new URLSearchParams(body); if (n.get('grant_type') === 'refresh_token') { if (n.get('refresh_token') !== tkRefresh) return J({ error: 'invalid_grant', error_description: 'Refresh token is invalid' }); tkRefresh = 'r' + (+tkRefresh.slice(1) + 1); } return J({ access_token: 'ta', refresh_token: tkRefresh }); }
   if (p === '/v2/user/info/') return J({ data: { user: { display_name: 'trtg', follower_count: 114100 } }, error: { code: 'ok' } });
-  if (p === '/v2/video/list/') return J({ data: JSON.parse(body).cursor ? { videos: [{ id: 't2', title: 'old', create_time: ago(400) / 1000 | 0, view_count: 5 }], has_more: true, cursor: 9 } : { videos: [{ id: 't1', title: '', video_description: 'Hi', create_time: ago(5) / 1000 | 0, share_url: 'https://www.tiktok.com/x', view_count: 50, like_count: 1, comment_count: 2, share_count: 3 }], has_more: true, cursor: 7 }, error: { code: 'ok' } });
+  if (p === '/v2/video/list/') return J({ data: JSON.parse(body).cursor ? { videos: [{ id: 't2', title: 'old', create_time: ago(800) / 1000 | 0, view_count: 5 }], has_more: true, cursor: 9 } : { videos: [{ id: 't1', title: '', video_description: 'Hi', create_time: ago(5) / 1000 | 0, share_url: 'https://www.tiktok.com/x', view_count: 50, like_count: 1, comment_count: 2, share_count: 3 }], has_more: true, cursor: 7 }, error: { code: 'ok' } });
   if (p.endsWith('/oauth/access_token')) return J({ access_token: 'fa' });
   if (p.endsWith('/me/accounts')) return J({ data: [{ id: 'P1', name: 'Real Tax', access_token: 'p1' }, { id: 'P2', name: 'Other', access_token: 'p2' }].slice(0, pages) });
   if (p.endsWith('/P1')) return J({ followers_count: 112500, instagram_business_account: { id: 'IG' } });
@@ -27,6 +29,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (p.endsWith('/f1/video_insights')) return J({ data: [{ name: 'blue_reels_play_count', values: [{ value: 900 }] }] });
   if (p.endsWith('/f2/video_insights')) return J({ error: { message: 'nope', code: 100 } }, 400);
   if (p.endsWith('/IG')) return J({ followers_count: 89500 });
+  if (p.endsWith('/IG/insights')) { assert.ok(s.get('until') - s.get('since') <= 30 * 86400); return J({ data: [{ total_value: { breakdowns: [{ results: [{ dimension_values: ['FOLLOWER'], value: 10 }, { dimension_values: ['NON_FOLLOWER'], value: 4 }] }] } }] }); }
   if (p.endsWith('/IG/media')) return J({ data: [{ id: 'i1', caption: 'Reel', media_type: 'VIDEO', permalink: 'https://www.instagram.com/r', timestamp: iso(2), like_count: 4 }, { id: 'i2', media_type: 'IMAGE', timestamp: iso(2) }] });
   if (p.endsWith('/i1/insights')) return J({ data: [{ name: 'views', values: [{ value: 700 }] }, { name: 'shares', values: [{ value: 8 }] }] });
   return J({ error: { message: 'unexpected ' + p } }, 404);
@@ -79,13 +82,25 @@ test('one side of Meta failing keeps the other, and says so', async () => {
   broken = { '/IG/media': { error: { message: 'no permission', code: 10 } } }; await sync('meta'); broken = {};
   assert.match((await go('/admin', { jar: admin })).text, /Instagram: .*no permission/); assert.equal((await data()).videos.filter(v => v.platform === 'Instagram').length, 1);
 });
+test('older follower counts come from the accounts, with nothing from the spreadsheet', async () => {
+  const d = await data(), of = n => { const p = d.platforms.find(p => p.name === n).values; return d.dates.map((x, i) => [x, p[i]]).filter(x => x[1] != null); };
+  const y = of('YouTube'), f = of('Facebook'), g = of('Instagram');
+  assert.ok(y.length >= 23 && y[0][1] === 2120 - Math.round((new Date(y.at(-1)[0]) - new Date(y[0][0])) / day)); assert.equal(y.at(-1)[1], 2120);
+  assert.ok(f.length >= 23 && f[0][1] === 300 && f.at(-1)[1] === 112500);
+  assert.ok(g.length >= 2 && g.length <= 5 && g.at(-1)[1] === 89500 && g[0][1] < 89500 && (89500 - g[0][1]) % 6 === 0);
+  assert.ok(of('TikTok').length > 1 && of('TikTok').at(-1)[1] === 114100); assert.equal((await q(`select 1 from followers where source='sheet'`)).length, 0);
+});
+test('a longer window makes every account pull again', async () => {
+  const { syncDue } = await import('../lib/sync.js'); hits = []; await syncDue(); assert.equal(hits.length, 0);
+  await q('update connections set days=365'); await syncDue(); assert.ok(hits.some(h => h.includes('playlistItems')) && hits.some(h => h.includes('video/list')));
+});
 test('labels save and survive the next pull', async () => {
   assert.equal((await go('/api/label', { jar: admin, json: { platform: 'YouTube', id: 'y1', type: 'Tax Tip' } })).status, 200); await sync('youtube');
   const d = await data(); assert.equal(d.videos.find(v => v.id === 'y1').type, 'Tax Tip'); assert.ok(d.types.includes('Tax Tip'));
 });
-test('disconnect clears pulled numbers and keeps the sheet history', async () => {
+test('disconnect clears everything pulled for that account', async () => {
   await go('/admin/youtube/remove', { jar: admin, body: { a: 1 } }); const d = await data();
-  assert.ok(!d.videos.some(v => v.platform === 'YouTube')); assert.equal(d.platforms.find(p => p.name === 'YouTube').values.filter(Boolean).length, 18);
+  assert.ok(!d.videos.some(v => v.platform === 'YouTube')); assert.ok(!d.platforms.some(p => p.name === 'YouTube'));
 });
 test('too many wrong passwords pauses sign-in', async () => {
   for (let i = 0; i < 10; i++) await go('/login', { body: { password: 'x' } });

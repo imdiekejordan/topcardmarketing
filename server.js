@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import * as A from './lib/auth.js';
 import { q, setup, CLIENT } from './lib/db.js';
 import { platforms } from './lib/platforms.js';
-import { sync, syncDue, isRunning } from './lib/sync.js';
+import { sync, syncDue, isRunning, DAYS } from './lib/sync.js';
 const BASE = process.env.BASE_URL || 'https://topcard-socials-1a4a8c1da19c.herokuapp.com';
 const view = f => readFileSync(new URL('./views/' + f, import.meta.url), 'utf8');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -51,9 +51,9 @@ app.get('/api/data', async (req, res) => {
   const [f, v, t] = await Promise.all([
     q('select platform, day::text, count from followers where client=$1 order by day', [CLIENT.id]),
     q(`select platform, id, title, link, (posted_at at time zone 'America/Chicago')::date::text as day, views::float, likes::float, comments::float, shares::float, type, topic from videos
-       where client=$1 and posted_at > now() - interval '1 year' order by views desc nulls last`, [CLIENT.id]),
+       where client=$1 and posted_at > now() - interval '${DAYS} days' order by views desc nulls last`, [CLIENT.id]),
     q('select name from types where client=$1 order by pos', [CLIENT.id])]);
-  const dates = [...new Set(f.map(x => x.day))], last = new Date(dates.at(-1)), month = new Date(last - 30 * 864e5).toISOString().slice(0, 10);
+  const dates = [...new Set(f.map(x => x.day))], month = dates.length && new Date(new Date(dates.at(-1)) - 30 * 864e5).toISOString().slice(0, 10);
   res.json({ client: CLIENT.name, admin: req.role === 'admin', dates, compareFrom: dates.filter(d => d <= month).at(-1) || dates[0],
     platforms: ['TikTok', 'Facebook', 'Instagram', 'YouTube'].map(name => { const m = new Map(f.filter(x => x.platform === name).map(x => [x.day, x.count])); return { name, values: dates.map(d => m.get(d) ?? null) }; }).filter(p => p.values.some(x => x != null)),
     types: t.map(x => x.name), videos: v });

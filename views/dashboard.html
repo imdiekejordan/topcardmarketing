@@ -147,6 +147,7 @@ function chart(svg,tip,name,pts){
 }
 
 function render(D){
+  if(!D.platforms.length){$('client').textContent=D.client;$('lede').textContent='No numbers yet. They show up a few minutes after an account is connected.';return}
   const last=D.dates.at(-1);
   const P=D.platforms.map(p=>{const pts=p.values.map((v,i)=>({d:D.dates[i],v})).filter(p=>p.v!=null);return{name:p.name,values:p.values,pts,now:pts.at(-1).v,was:(pts.filter(q=>q.d<=D.compareFrom).at(-1)||pts[0]).v}});
   const total=P.reduce((a,p)=>a+p.now,0),gain=P.reduce((a,p)=>a+p.now-p.was,0);

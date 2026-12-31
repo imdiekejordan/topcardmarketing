@@ -1,7 +1,7 @@
 # Socials dashboard back end
 
 Runs on Heroku (app: topcard-socials). Pulls follower counts and video stats from the official YouTube,
-Facebook, Instagram and TikTok APIs twice a day, stores them in Postgres, and shows them behind a login.
+Facebook, Instagram and TikTok APIs twice a day, for videos from the last two years (`DAYS` in `lib/sync.js`), stores them in Postgres, and shows them behind a login.
 
 - `/` dashboard, `/admin` connect accounts and see sync errors
 - `lib/platforms.js` one sign-in flow and one stats pull per platform
