@@ -6,7 +6,7 @@ import * as A from './lib/auth.js';
 import { q, setup, CLIENT } from './lib/db.js';
 import { platforms } from './lib/platforms.js';
 import { sync, syncDue, isRunning, DAYS } from './lib/sync.js';
-import { transcripts, state, counts } from './lib/transcripts.js';
+import { transcripts, state, counts, pairs, pair } from './lib/transcripts.js';
 const BASE = process.env.BASE_URL || 'https://topcard-socials-1a4a8c1da19c.herokuapp.com';
 const view = f => readFileSync(new URL('./views/' + f, import.meta.url), 'utf8');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -67,6 +67,14 @@ app.get('/photo', async (req, res) => {
   const [p] = await q(`select kind, body from photos where client=$1 order by array_position(array['Instagram','Facebook','YouTube'], platform) limit 1`, [CLIENT.id]);
   p ? res.type(p.kind).set('Cache-Control', 'private, max-age=3600').send(p.body) : res.status(404).end();
 });
+app.get('/matching', admin, (req, res) => res.send(view('dashboard.html')));
+app.get('/api/matching', admin, async (req, res) => res.json(await pairs()));
+app.post('/api/matching', admin, async (req, res) => {
+  const { id, platform, other, undo } = req.body || {}, has = async (p, i) => (await q('select 1 from videos where client=$1 and platform=$2 and id=$3', [CLIENT.id, String(p), String(i)])).length;
+  if (!await has('TikTok', id) || (!undo && platform && (platform === 'TikTok' || !await has(platform, other)))) return res.status(404).json({ error: 'That video isn’t here any more.' });
+  await pair(String(id), undo ? undefined : platform ? { platform: String(platform), id: String(other) } : null);
+  res.json({ ok: true });
+});
 app.get('/api/transcript', async (req, res) => {
   const [t] = await q('select text, source from transcripts where client=$1 and platform=$2 and id=$3 and text is not null', [CLIENT.id, String(req.query.platform), String(req.query.id)]);
   t ? res.json(t) : res.status(404).json({ error: 'No transcript yet.' });
@@ -106,6 +114,7 @@ app.post('/admin/:key/remove', admin, async (req, res) => {
   await q('delete from connections where client=$1 and platform=$2', [CLIENT.id, req.params.key]);
   await sync(req.params.key);
   await q('delete from video_days where client=$1 and platform=any($2)', [CLIENT.id, p]);
+  await q('delete from matches where client=$1 and (platform=any($2) or $3)', [CLIENT.id, p, p.includes('TikTok')]);
   await q('delete from photos where client=$1 and platform=any($2)', [CLIENT.id, p]);
   await q('delete from transcripts where client=$1 and platform=any($2)', [CLIENT.id, p]);
   await q('delete from videos where client=$1 and platform=any($2)', [CLIENT.id, p]);

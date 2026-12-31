@@ -90,6 +90,7 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 .dp input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}.dp input::-webkit-date-and-time-value{text-align:left;margin:0}
 @media(max-width:700px){.dp{max-width:340px}}
 /* pages */
+.mt{margin-top:20px}article.mt{display:block}.mt h3{line-height:1.35;overflow-wrap:anywhere}.mt>.chg{margin:6px 0 14px;text-align:left}.mt .chg{text-align:left}.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.opt .more{margin:0;flex:none;padding:10px 16px}.more[hidden]{display:none}
 .said summary{font-size:14px;color:var(--mint);width:fit-content}.said p{margin:0 0 8px;max-width:72ch;overflow-wrap:anywhere}article .vid .said .chg{display:block}
 #tabs{display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid var(--line);margin-bottom:36px}#tabs a{color:var(--soft);font-weight:600;text-decoration:none;padding:12px 0;min-height:44px;border-bottom:3px solid transparent;margin-bottom:-1px}#tabs a:hover{color:#fff}#tabs a[aria-current]{color:#fff;border-color:var(--mint)}#tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [data-page][hidden]{display:none}
@@ -113,7 +114,7 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <p id="lede">Loading…</p></div>
 </div></header>
 <main class="in" id="main" hidden>
-<nav id="tabs" aria-label="Pages"><a href="/">Summary</a><a href="/followers">Followers</a><a href="/videos">Videos</a><a href="/working">What’s working</a><a href="/admin" id="nav" hidden>Accounts</a></nav>
+<nav id="tabs" aria-label="Pages"><a href="/">Summary</a><a href="/followers">Followers</a><a href="/videos">Videos</a><a href="/working">What’s working</a><a href="/matching" id="mnav" hidden>Match TikToks</a><a href="/admin" id="nav" hidden>Accounts</a></nav>
 <div data-page="/">
 <p class="note">Views are for videos posted in the period. Typical views is the middle video, so one big hit doesn’t skew it.</p>
 <section id="month"><h2>Month over month</h2></section>
@@ -133,6 +134,10 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <div data-page="/working"><section><h2>Total views</h2><div id="trange"></div><div id="kpis"></div><article class="wide"><h3>Views by week posted</h3><div class="plot" id="mviews"></div></article></section>
 <section><h2>What’s working</h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Typical views by type</h3><div id="mtype"></div></article><article class="wide" id="topicbox"><h3>Typical views by topic</h3><div id="mtopic"></div></article></div></section></div>
 </div>
+</div>
+<div data-page="/matching" hidden>
+<section><h2>Match TikToks</h2><p class="note">TikTok doesn’t share what’s said in a video. Pick the same video on another platform, and this TikTok uses its transcript.</p>
+<div class="ctl" id="mctl"></div><p id="mcount" aria-live="polite"></p><div id="mlist"></div></section>
 </div>
 </main>
 <script>
@@ -199,7 +204,7 @@ function render(D){
   dates($('frange'),D.dates[0],last,cards);
   const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r};
   $('table').append(row(['Date',...P.map(p=>p.name)],'th'),...D.dates.map((d,i)=>row([fmt(d),...P.map(p=>p.values[i]==null?'–':n(p.values[i]))],'td')).reverse());
-  $('nav').hidden=!D.admin;live(D);summary(D);
+  $('nav').hidden=$('mnav').hidden=!D.admin;if(D.admin)matching(D);live(D);summary(D);
 }
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(s,k)=>{const d=day(s);d.setDate(d.getDate()+k);return iso(d)};
@@ -217,6 +222,37 @@ function dates(host,min,max,on,open){
     const c=x=>x<min?min:x>max?max:x;f=c(f);t=c(t);if(f>t){if(e.target===a)t=f;else f=t}if(f!==from||t!==to)set(f,t,'own');else{a.value=f;b.value=t}};
   a.onchange=b.onchange=a.onblur=b.onblur=own;
   set(min,max,'all');return set;
+}
+async function matching(D){
+  const M=await fetch('/api/matching').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!M){$('mcount').textContent='The matches couldn’t load. Refresh to try again.';return}
+  const tk=D.videos.filter(v=>v.platform==='TikTok').sort((a,b)=>b.day<a.day?-1:b.day>a.day?1:0),rest=D.videos.filter(v=>v.platform!=='TikTok'),by=new Map(rest.map(v=>[v.platform+v.id,v]));
+  const F={s:'need',d:2,n:10},off=(a,b)=>Math.round((day(b)-day(a))/864e5),bag=s=>new Set(s.toLowerCase().replace(/[’']/g,'').match(/[a-z0-9]{3,}/g)||[]);
+  const when=k=>k===0?'same day':Math.abs(k)+(Math.abs(k)===1?' day ':' days ')+(k>0?'later':'earlier'),views=v=>v.views==null?'':', '+n(v.views)+' views';
+  const link=v=>{const ok=/^https:\/\//.test(v.link||''),a=el(ok?'a':'span',v.title);if(ok){a.href=v.link;a.target='_blank';a.rel='noopener'}return a};
+  const state=v=>{const m=M[v.id];return!m?'need':m.platform?'done':'none'};
+  const ctl=(t,key,opts)=>{const l=el('label',t),x=el('select');opts.forEach(([v,o])=>x.append(new Option(o,v)));x.onchange=()=>{F[key]=x.value;F.n=10;draw()};l.append(x);$('mctl').append(l)};
+  ctl('Show','s',[['need','Needs a match'],['done','Matched'],['none','Only on TikTok']]);ctl('Posted within','d',[[2,'2 days'],[5,'5 days'],[10,'10 days']]);
+  const send=async(v,body,m,card)=>{
+    card.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const r=await fetch('/api/matching',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:v.id,...body})}).catch(()=>null);
+    if(!r||!r.ok){card.querySelectorAll('button').forEach(b=>b.disabled=false);card.append(el('p','That didn’t save. Refresh and try again.','empty'));return}
+    if(m)M[v.id]=m;else{const now=await fetch('/api/matching').then(r=>r.json()).catch(()=>({}));if(now[v.id])M[v.id]=now[v.id];else delete M[v.id]}
+    const c=make(v,!m);card.replaceWith(c);c.querySelector('button')?.focus();total()};
+  const choices=(v,card)=>{
+    const w=bag(v.title),same=o=>[...bag(o.title)].filter(x=>w.has(x)).length,near=rest.map(o=>({o,k:off(v.day,o.day)})).filter(x=>Math.abs(x.k)<=F.d).sort((a,b)=>Math.abs(a.k)-Math.abs(b.k)||same(b.o)-same(a.o));
+    const box=el('div',null,'near');if(!near.length)box.append(el('p','Nothing else was posted within '+F.d+' days.','empty'));
+    for(const{o,k}of near){const r=el('div',null,'opt'),t=el('div'),b=el('button','Same video','more');b.type='button';b.setAttribute('aria-label','Same video: '+o.platform+', '+o.title);t.append(link(o),el('div',o.platform+', '+fmt(o.day)+' ('+when(k)+')'+views(o),'chg'));b.onclick=()=>send(v,{platform:o.platform,other:o.id},{platform:o.platform,id:o.id,by:'you'},card);r.append(t,b);box.append(r)}
+    const no=el('button','Only on TikTok','more');no.type='button';no.onclick=()=>send(v,{},{platform:null,id:null,by:'you'},card);return[box,no]};
+  const make=(v,open)=>{
+    const card=el('article',null,'wide mt'),m=M[v.id],h=el('h3');h.append(link(v));card.append(h,el('p','TikTok, '+fmt(v.day)+views(v),'chg'));
+    if(!m||open&&!m){card.append(...choices(v,card));return card}
+    const o=m.platform&&by.get(m.platform+m.id),p=el('p',o?'Matched '+(m.by==='you'?'by you':'by name')+' to '+m.platform+', '+fmt(o.day)+': ':'Marked as only on TikTok.');if(o)p.append(link(o));card.append(p);
+    const b=el('button',m.by==='you'?'Undo':'Wrong match','more');b.type='button';b.onclick=()=>{if(m.by==='you')return send(v,{undo:true},null,card);b.replaceWith(...choices(v,card))};card.append(b);return card};
+  const total=()=>{const c=s=>tk.filter(v=>state(v)===s).length;$('mcount').textContent=`${n(c('need'))} of ${n(tk.length)} TikToks still need a match. ${n(c('done'))} matched, ${n(c('none'))} only on TikTok.`};
+  const draw=()=>{total();const rows=tk.filter(v=>state(v)===F.s);let at=0;$('mlist').replaceChildren(...rows.length?[]:[el('p',F.s==='need'?'Every TikTok is taken care of.':'None yet.','empty')]);
+    const more=el('button','Show 10 more','more');more.type='button';const add=()=>{more.before(...rows.slice(at,at+10).map(v=>make(v)));at+=10;more.hidden=at>=rows.length};$('mlist').append(more);more.onclick=add;add()};
+  draw();
 }
 async function summary(D){
   const S=await import('/summary.js'),today=iso(new Date()),first=D.videos.reduce((a,x)=>x.day<a?x.day:a,today);
@@ -240,7 +276,7 @@ async function summary(D){
     };pick.onchange=draw;draw();
   }
 }
-const go=path=>{const list=['/','/followers','/videos','/working'],at=list.includes(path)?path:'/';
+const go=path=>{const list=['/','/followers','/videos','/working','/matching'],at=list.includes(path)?path:'/';
   document.querySelectorAll('[data-page]').forEach(x=>x.hidden=!x.dataset.page.split(' ').includes(at));document.body.classList.toggle('sub',at!=='/'&&at!=='/followers');
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 $('tabs').onclick=e=>{const a=e.target.closest('a');if(!a||a.id==='nav'||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));go(location.pathname)};

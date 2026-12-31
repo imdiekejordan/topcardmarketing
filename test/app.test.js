@@ -123,6 +123,17 @@ test('transcripts: captions, then the same video elsewhere, then the audio', asy
   assert.equal(JSON.parse((await go('/api/transcript?platform=TikTok&id=t1', { jar: client })).text).text, rows.f1.text);
   assert.equal((await go('/api/transcript?platform=TikTok&id=t1')).status, 401); assert.equal((await go('/api/transcript?platform=TikTok&id=zz', { jar: client })).status, 404);
 });
+test('TikToks can be matched by hand, marked as only on TikTok, and undone', async () => {
+  const pairs = async () => JSON.parse((await go('/api/matching', { jar: admin })).text), text = async () => (await q(`select text, source from transcripts where platform='TikTok' and id='t1'`))[0];
+  const set = body => go('/api/matching', { jar: admin, json: { id: 't1', ...body } });
+  assert.deepEqual((await pairs()).t1, { platform: 'Facebook', id: 'f1', by: 'name' });
+  assert.equal((await go('/api/matching', { jar: client })).status, 403); assert.equal((await go('/matching', { jar: client })).status, 403); assert.equal((await go('/api/matching', { jar: client, json: { id: 't1' } })).status, 403);
+  await set({ platform: 'Facebook', other: 'f2' }); assert.deepEqual((await pairs()).t1, { platform: 'Facebook', id: 'f2', by: 'you' }); assert.equal((await text()).text, 'Heard this.');
+  await set({ platform: 'Instagram', other: 'i1' }); assert.equal((await text()).text, null); // Paired, but that one has no words yet.
+  await set({}); assert.deepEqual((await pairs()).t1, { platform: null, id: null, by: 'you' }); assert.equal((await text()).text, null);
+  assert.equal((await set({ platform: 'Facebook', other: 'gone' })).status, 404);
+  await set({ undo: true }); assert.equal((await pairs()).t1.by, 'name'); assert.equal((await text()).source, 'Same video on Facebook');
+});
 test('disconnect clears everything pulled for that account', async () => {
   await go('/admin/youtube/remove', { jar: admin, body: { a: 1 } }); const d = await data();
   assert.ok(!d.videos.some(v => v.platform === 'YouTube')); assert.equal((await q(`select 1 from transcripts where platform='YouTube'`)).length, 0); assert.ok(!d.platforms.some(p => p.name === 'YouTube'));
