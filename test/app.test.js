@@ -34,7 +34,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (p.endsWith('/f1/video_insights')) return J({ data: [{ name: 'blue_reels_play_count', values: [{ value: 900 }] }] });
   if (p.endsWith('/f2/video_insights')) return J({ error: { message: 'nope', code: 100 } }, 400);
   if (p.endsWith('/IG')) return J({ followers_count: 89500, profile_picture_url: 'https://cdn.photo/i.jpg' }); if (u.hostname === 'cdn.photo') return new Response('JPG', { headers: { 'content-type': 'image/jpeg' } });
-  if (p.endsWith('/IG/insights')) { assert.ok(s.get('until') - s.get('since') <= 30 * 86400); return J({ data: [{ total_value: { breakdowns: [{ results: [{ dimension_values: ['FOLLOWER'], value: 10 }, { dimension_values: ['NON_FOLLOWER'], value: 4 }] }] } }] }); }
+  if (p.endsWith('/IG/insights')) { assert.ok(s.get('until') - s.get('since') <= 30 * 86400); if (s.get('since') * 1000 < new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })) - 400 * day) return J({ data: [{ total_value: { breakdowns: [{}] } }] }); return J({ data: [{ total_value: { breakdowns: [{ results: [{ dimension_values: ['FOLLOWER'], value: 10 }, { dimension_values: ['NON_FOLLOWER'], value: 4 }] }] } }] }); }
   if (p.endsWith('/IG/media')) return J({ data: [{ id: 'i1', caption: 'Reel', media_type: 'VIDEO', permalink: 'https://www.instagram.com/r', timestamp: iso(2), like_count: 4 }, { id: 'i2', media_type: 'IMAGE', timestamp: iso(2) }] });
   if (p.endsWith('/i1/insights')) return J({ data: [{ name: 'views', values: [{ value: 700 }] }, { name: 'shares', values: [{ value: 8 }] }] });
   return J({ error: { message: 'unexpected ' + p } }, 404);
@@ -95,7 +95,7 @@ test('older follower counts come from the accounts, with nothing from the spread
   const y = of('YouTube'), f = of('Facebook'), g = of('Instagram');
   assert.ok(y.length >= 700 && y[0][1] === 2120 - Math.round((new Date(y.at(-1)[0]) - new Date(y[0][0])) / day)); assert.equal(y.at(-1)[1], 2120);
   assert.ok(f.length >= 700 && f[0][1] === 300 && f.at(-1)[1] === 112500);
-  assert.ok(g.length >= 40 && g.length <= 46 && g.at(-1)[1] === 89500 && g[0][1] < 89500);
+  assert.ok(g.length === 401 && g.at(-1)[1] === 89500 && g[0][1] === 89500 - 400 * 6);
   assert.equal(of('TikTok').find(x => x[0] === '2026-07-01')[1], 107303); assert.ok(of('TikTok').length > 300 && of('TikTok').at(-1)[1] === 114100); assert.equal((await q(`select 1 from followers where source='sheet'`)).length, 0);
 });
 test('a longer window makes every account pull again', async () => {
