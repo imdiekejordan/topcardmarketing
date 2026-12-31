@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import * as A from './lib/auth.js';
@@ -22,6 +23,7 @@ app.use((req, res, next) => {
   try { req.role = A.verify(A.cookie(req, 's'))?.role; } catch { req.role = null; }
   next();
 });
+app.use(compression());
 app.use(express.urlencoded({ extended: false, limit: '10kb' }), express.json({ limit: '10kb' }));
 for (const f of ['logo.png', 'favicon.png']) app.get('/' + f, (q, r) => r.set('Cache-Control', 'public, max-age=86400').sendFile(new URL('./views/' + f, import.meta.url).pathname));
 app.get('/robots.txt', (q, r) => r.type('text').send('User-agent: *\nDisallow: /\n'));
@@ -46,7 +48,8 @@ app.post('/logout', (req, res) => res.clearCookie('s', { path: '/' }).redirect(3
 app.use((req, res, next) => req.role ? next() : req.path.startsWith('/api/') ? res.status(401).json({ error: 'Sign in again.' }) : res.redirect('/login'));
 const admin = (req, res, next) => req.role === 'admin' ? next() : res.status(403).send(layout('No access', '<h1>No access</h1><p>This page needs the admin password.</p><p><a href="/">Back to the dashboard</a></p>'));
 
-app.get('/', (req, res) => res.send(view('dashboard.html')));
+app.get(['/', '/followers', '/videos', '/working'], (req, res) => res.send(view('dashboard.html')));
+app.get('/summary.js', (req, res) => res.type('js').send(view('summary.js')));
 app.get('/api/data', async (req, res) => {
   const [f, v, t] = await Promise.all([
     q('select platform, day::text, count from followers where client=$1 order by day', [CLIENT.id]),

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Client socials</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#fff;--soft:#c4c4c4;--line:#444;--mark:#55E6A5;--mint:#55E6A5}
@@ -87,28 +87,49 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 .dp{max-width:480px;gap:10px}.dp label{overflow:hidden;padding:3px;margin:-3px}.dp select,.dp input{min-height:42px;padding:8px 10px;max-width:100%;min-width:0}
 .dp input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}.dp input::-webkit-date-and-time-value{text-align:left;margin:0}
 @media(max-width:700px){.dp{max-width:340px}}
+/* pages */
+#tabs{display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid var(--line);margin-bottom:36px}#tabs a{color:var(--soft);font-weight:600;text-decoration:none;padding:12px 0;min-height:44px;border-bottom:3px solid transparent;margin-bottom:-1px}#tabs a:hover{color:#fff}#tabs a[aria-current]{color:#fff;border-color:var(--mint)}#tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[data-page][hidden]{display:none}
+.sub header{padding-bottom:20px}.sub .big{display:none}.sub #lede{display:none}main{padding-top:0}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}h2+.ctl{margin-top:16px}.ctl label{font-size:14px;margin:0}.ctl select{display:block;margin-top:4px;min-height:44px;font:16px Inter,sans-serif;background:#1c1c1c;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:8px 10px;max-width:100%}.ctl select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.line{font-size:18px;max-width:68ch;margin:0 0 20px}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}.sum article{display:block}
+.m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin:16px 0 0}.m dt{color:var(--soft);font-size:14px}.m dd{margin:0}.m dd.v{font:700 22px/1.3 Montserrat,sans-serif;font-variant-numeric:tabular-nums}.m .d{font-size:14px;color:var(--soft)}.d.up{color:var(--mint)}.d.down{color:#FFD166}
+.allp .m{grid-template-columns:repeat(5,minmax(0,1fr))}.allp .m dd.v{font-size:28px}
+.why{list-style:none;margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}.why li{padding-left:22px;position:relative}.why li+li{margin-top:10px}.why li:before{position:absolute;left:0;content:'▲';color:var(--mint);font-size:12px;top:3px}.why li.low:before{content:'▼';color:#FFD166}
+.more{background:none;color:#fff;border:1px solid #8a8a8a;margin-top:18px}.more:hover{background:#333}
+@media(max-width:900px){.sum{grid-template-columns:minmax(0,1fr);gap:12px}.allp .m{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#tabs{gap:0 18px;margin-bottom:24px}.m,.allp .m{grid-template-columns:repeat(2,minmax(0,1fr))}.allp .m dd.v{font-size:22px}article.allp{display:block}.line{font-size:16px}}
 </style>
 </head>
 <body>
-<header><div class="bar"><div class="in"><a class="home" href="https://topcardmarketing.com/"><img class="logo" src="logo.png" alt="Top Card Marketing home"></a></div></div>
+<header><div class="bar"><div class="in"><a class="home" href="https://topcardmarketing.com/"><img class="logo" src="/logo.png" alt="Top Card Marketing home"></a></div></div>
 <div class="in gate">
 <h1 id="client">Client socials</h1>
 <div class="big" id="total"></div>
 <p id="lede">Loading…</p>
-<p id="nav" hidden><a href="/admin">Accounts and updates</a></p>
 </div></header>
 <main class="in" id="main" hidden>
+<nav id="tabs" aria-label="Pages"><a href="/">Summary</a><a href="/followers">Followers</a><a href="/videos">Videos</a><a href="/working">What’s working</a><a href="/admin" id="nav" hidden>Accounts</a></nav>
+<div data-page="/">
+<p class="note">Views are for videos posted in the period. Typical views is the middle video, so one big hit doesn’t skew it.</p>
+<section id="month"><h2>Month over month</h2></section>
+<section id="week"><h2>Week over week</h2></section>
+</div>
+<div data-page="/followers" hidden>
 <section><h2>Followers by platform</h2>
 <p class="note">Each chart has its own scale, so compare the numbers between platforms, not the heights.</p>
 <div id="frange"></div><p id="fbest" aria-live="polite"></p>
 <div id="cards"></div></section>
 <section><details><summary>See every number</summary><div class="scroll"><table id="table"></table></div></details></section>
+</div>
+<div data-page="/videos /working" hidden>
 <p class="note" id="novids" hidden>Video stats will show here once an account is connected.</p>
 <div id="live" hidden>
-<div class="all"><h3>Dates for everything below</h3><p class="note">You can also change the dates on each section by itself. Views are counted for videos posted in the dates you pick.</p><div id="arange"></div></div>
-<section id="mposts"><h2>Views per video</h2><p class="note">Most-viewed first. Videos without a content type stay unlabeled until someone picks one.<span id="skipped"></span></p><div id="vrange"></div><article class="wide"><div id="mvids"></div></article></section>
-<section><h2>Total views</h2><div id="trange"></div><div id="kpis"></div><article class="wide"><h3>Views by week posted</h3><div class="plot" id="mviews"></div></article></section>
-<section><h2>What’s working</h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Average views by type</h3><div id="mtype"></div></article><article class="wide" id="topicbox"><h3>Average views by topic</h3><div id="mtopic"></div></article></div></section>
+<section id="mposts" data-page="/videos"><h2>Views per video</h2><p class="note">Videos without a content type stay unlabeled until someone picks one.<span id="skipped"></span></p><div id="vrange"></div><div class="ctl" id="vctl"></div><article class="wide"><div id="mvids"></div></article></section>
+<div data-page="/working"><section><h2>Total views</h2><div id="trange"></div><div id="kpis"></div><article class="wide"><h3>Views by week posted</h3><div class="plot" id="mviews"></div></article></section>
+<section><h2>What’s working</h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Typical views by type</h3><div id="mtype"></div></article><article class="wide" id="topicbox"><h3>Typical views by topic</h3><div id="mtopic"></div></article></div></section></div>
+</div>
 </div>
 </main>
 <script>
@@ -119,7 +140,7 @@ const fmt=(s,o={month:'short',day:'numeric',year:'numeric'})=>day(s).toLocaleDat
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 const NS='http://www.w3.org/2000/svg';
 const sv=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
-const short=v=>v>=1000?+(v/1000).toFixed(2)+'K':n(v);
+const short=v=>v>=1e6?+(v/1e6).toFixed(2)+'M':v>=1000?+(v/1000).toFixed(2)+'K':n(v);
 
 function chart(svg,tip,name,pts){
   const w=svg.clientWidth,H=svg.clientHeight||190,L=52,R=10,T=26,B=26;if(!w)return;
@@ -174,7 +195,7 @@ function render(D){
   dates($('frange'),D.dates[0],last,cards);
   const row=(cells,t)=>{const r=el('tr');cells.forEach(c=>r.append(el(t,c)));return r};
   $('table').append(row(['Date',...P.map(p=>p.name)],'th'),...D.dates.map((d,i)=>row([fmt(d),...P.map(p=>p.values[i]==null?'–':n(p.values[i]))],'td')).reverse());
-  $('nav').hidden=!D.admin;live(D);
+  $('nav').hidden=!D.admin;live(D);summary(D);
 }
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const plus=(s,k)=>{const d=day(s);d.setDate(d.getDate()+k);return iso(d)};
@@ -193,6 +214,33 @@ function dates(host,min,max,on,open){
   a.onchange=b.onchange=a.onblur=b.onblur=own;
   set(min,max,'all');return set;
 }
+async function summary(D){
+  const S=await import('/summary.js'),today=iso(new Date()),first=D.videos.reduce((a,x)=>x.day<a?x.day:a,today);
+  const gap=(a,b,kind)=>{const d=el('dd',null,'d');if(b==null||a==null){d.textContent=a==null?'':'nothing to compare';return d}
+    const p=kind==='rate'?a-b:kind==='net'?a-b:S.change(a,b);
+    if(p==null){d.textContent=a?'from 0':'same';return d}
+    const same=Math.abs(p)<(kind==='rate'?.05:.5);d.textContent=same?'same':(p>0?'+':'−')+(kind==='rate'?Math.abs(p).toFixed(1)+' pts':kind==='net'?n(Math.abs(p)):Math.abs(p)>=1000?'over 1,000%':Math.round(Math.abs(p))+'%');if(!same)d.className='d '+(p>0?'up':'down');return d};
+  const sign=x=>x==null?'–':(x>0?'+':x<0?'−':'')+n(Math.abs(x)),num=x=>x==null?'–':n(Math.round(x));
+  const grid=(a,b)=>{const dl=el('dl',null,'m');for(const[t,v,x,y,k]of[['Views',num(a.views),a.views,b.views],['Videos posted',num(a.posted),a.posted,b.posted],['Typical views',num(a.typical),a.typical,b.typical],['Engagement rate',a.rate==null?'–':a.rate.toFixed(1)+'%',a.rate,b.rate,'rate'],['New followers',sign(a.followers),a.followers,b.followers,'net']]){const c=el('div');c.append(el('dt',t),el('dd',v,'v'),gap(x,y,k));dl.append(c)}return dl};
+  for(const kind of['month','week']){
+    const list=S.periods(first,today,kind),box=$(kind),ctl=el('div',null,'ctl'),l=el('label',kind==='month'?'Month':'Week (Sunday to Saturday)'),pick=el('select'),out=el('div');
+    out.setAttribute('aria-live','polite');list.forEach((r,i)=>pick.append(new Option(r.name+(kind==='week'&&r.from.slice(0,4)!==today.slice(0,4)?', '+r.from.slice(0,4):''),i)));pick.value=S.startOn(list);l.append(pick);ctl.append(l);box.append(ctl,out);
+    const draw=()=>{
+      const r=list[pick.value],s=S.summarize(D,r,today),all=el('article',null,'allp'),cards=el('div',null,'sum');
+      all.append(el('h3','All platforms'),grid(s.all.now,s.all.was));
+      for(const p of s.rows){const a=el('article');a.append(el('h3',p.name),grid(p.now,p.was));
+        if(p.notes.length){const u=el('ul',null,'why');for(const x of p.notes){const li=el('li',x.text,x.tone);if(/^https:\/\//.test(x.link||'')){const h=el('a','Watch it');h.href=x.link;h.target='_blank';h.rel='noopener';li.append(' ',h)}u.append(li)}a.append(u)}
+        cards.append(a)}
+      const tips=[];if(s.fresh)tips.push('Newer videos are still picking up views, so this period can look low at first.');if(s.bare)tips.push(`${s.bare===s.count?'None of these videos have':n(s.bare)+' of these '+n(s.count)+' videos don’t have'} a content type yet, so notes about weak content ${s.bare===s.count?'can’t show':'may be missing'} until they’re labeled.`);
+      out.replaceChildren(el('p',s.line,'line'),all,cards,...tips.length?[el('p',tips.join(' '),'note')]:[]);if(tips.length)out.lastChild.style.marginTop='16px';
+    };pick.onchange=draw;draw();
+  }
+}
+const go=path=>{const list=['/','/followers','/videos','/working'],at=list.includes(path)?path:'/';
+  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=!x.dataset.page.split(' ').includes(at));document.body.classList.toggle('sub',at!=='/'&&at!=='/followers');
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+$('tabs').onclick=e=>{const a=e.target.closest('a');if(!a||a.id==='nav'||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));go(location.pathname)};
+onpopstate=()=>go(location.pathname);go(location.pathname);
 function live(D){
   const labels=D.types,all=D.videos.filter(x=>x.views!=null),off=D.videos.length-all.length;
   $('novids').hidden=all.length>0;$('live').hidden=!all.length;if(!all.length)return;
@@ -200,18 +248,21 @@ function live(D){
   const vids=all.map(x=>({key:x.platform+x.id,id:x.id,p:x.platform,k:labels.indexOf(x.type),t:x.topic,d:x.day,v:x.views,e:(x.likes||0)+(x.comments||0)+(x.shares||0),s:x.shares,name:x.title,link:x.link}));
   const days=vids.map(x=>x.d).sort(),min=days[0],now=iso(new Date()),max=now>days.at(-1)?now:days.at(-1);
   const sum=a=>a.reduce((x,y)=>x+y,0),type=x=>x.k<0?'Unlabeled':labels[x.k],count=k=>k+(k===1?' video':' videos');
-  const group=(rows,key)=>{const o={};rows.forEach(x=>(o[key(x)]=o[key(x)]||[]).push(x.v));return Object.entries(o).map(([l,v])=>({l,c:v.length,sum:sum(v),avg:Math.round(sum(v)/v.length)}))};
+  const group=(rows,key)=>{const o={};rows.forEach(x=>(o[key(x)]=o[key(x)]||[]).push(x.v));return Object.entries(o).map(([l,v])=>({l,c:v.length,sum:sum(v),avg:Math.round((v=>v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2)([...v].sort((a,b)=>a-b)))}))};
   const none=()=>el('p','No videos were posted in these dates.','empty');
   const bars=(id,rows)=>{$(id).replaceChildren(...rows.length?rows.map(([l,p,txt])=>{const b=el('div',null,'hb'),t=el('div'),i=el('i');t.append(el('span',l),el('span',txt));i.style.width=p/(rows[0][1]||1)*100+'%';b.append(t,i);return b}):[none()])};
+  const F={p:'all',k:'all',s:'top',n:10};
+  const ctl=(t,key,opts)=>{const l=el('label',t),x=el('select');opts.forEach(([v,o])=>x.append(new Option(o,v)));x.onchange=()=>{F[key]=x.value;F.n=10;vids.forEach(v=>delete v.mine);videos()};l.append(x);$('vctl').append(l)};
+  ctl('Platform','p',[['all','All platforms'],...D.platforms.map(p=>[p.name,p.name])]);ctl('Type','k',[['all','All types'],[-1,'Needs a type'],...labels.map((l,i)=>[i,l])]);ctl('Order','s',[['top','Most viewed'],['new','Newest']]);
   const cur={};const within=id=>vids.filter(x=>x.d>=cur[id][0]&&x.d<=cur[id][1]);
 
   const videos=()=>{
-    const rows=within('v'),top=rows.slice(0,8);$('mvids').replaceChildren(...rows.length?[]:[none()]);
+    const rows=within('v').filter(x=>(F.p==='all'||x.p===F.p)&&(F.k==='all'||x.k==F.k||x.mine)).sort(F.s==='new'?(a,b)=>b.d<a.d?-1:b.d>a.d?1:b.v-a.v:(a,b)=>b.v-a.v),top=rows.slice(0,F.n),most=Math.max(1,...top.map(x=>x.v));$('mvids').replaceChildren(...rows.length?[]:[none()]);
     for(const o of top){
       const x=el('div',null,'vid'),t=el('div'),m=el('div',null,'chg'),b=el('i'),g=el('span',null,'tags');
-      const ok=/^https:\/\//.test(o.link||''),nm=el(ok?'a':'span',o.name);if(ok){nm.href=o.link;nm.target='_blank';nm.rel='noopener'}t.append(nm,el('b',n(o.v)));g.append(el('span',o.k<0?'Needs a type':labels[o.k],o.k<0?'top need':'top'));if(o.t)g.append(el('span',o.t,'top topic'));m.append(el('span',o.p+', '+fmt(o.d,{month:'short',day:'numeric'})),g);
-      b.style.width=o.v/(top[0].v||1)*100+'%';x.append(t,m,b);if(D.admin&&(o.k<0||o.mine))x.append(picker(o));$('mvids').append(x)}
-    if(rows.length>8)$('mvids').append(el('p','Showing the top 8 of '+count(rows.length)+'.','empty'));
+      const ok=/^https:\/\//.test(o.link||''),nm=el(ok?'a':'span',o.name);if(ok){nm.href=o.link;nm.target='_blank';nm.rel='noopener'}t.append(nm,el('b',n(o.v)));g.append(el('span',o.k<0?'Needs a type':labels[o.k],o.k<0?'top need':'top'));if(o.t)g.append(el('span',o.t,'top topic'));m.append(el('span',o.p+', '+fmt(o.d)),g);
+      b.style.width=o.v/most*100+'%';x.append(t,m,b);if(D.admin&&(o.k<0||o.mine))x.append(picker(o));$('mvids').append(x)}
+    if(rows.length>top.length){const b=el('button','Show 25 more','more');b.type='button';b.onclick=()=>{F.n+=25;videos()};$('mvids').append(el('p','Showing '+top.length+' of '+n(rows.length)+' videos.','empty'),b)}
   };
   const totals=()=>{
     const rows=within('t'),v=sum(rows.map(x=>x.v)),[f,t]=cur.t;$('kpis').replaceChildren();$('mviews').replaceChildren();
@@ -226,7 +277,7 @@ function live(D){
     bars('mplat',P.map(x=>[x.l,x.sum,Math.round(x.sum/all*100)+'%']));
     for(const[id,a]of[['mtype',T],['mtopic',S]])bars(id,a.map(x=>[x.l+' ('+x.c+')',x.avg,n(x.avg)]));
     $('topicbox').hidden=!S.length;$('best').replaceChildren(el('h3','Best in these dates'));if(!rows.length)return $('best').append(none());
-    const dl=el('dl'),bt=T.find(x=>x.l!=='Unlabeled'),avg=x=>n(x.avg)+' average, '+count(x.c);
+    const dl=el('dl'),bt=T.find(x=>x.l!=='Unlabeled'),avg=x=>n(x.avg)+' typical views, '+count(x.c);
     for(const[k,v,s]of[['Top video',rows[0].name,n(rows[0].v)+' views'],['Top platform',P[0].l,n(P[0].sum)+' views'],['Best type',bt?bt.l:'None labeled yet',bt?avg(bt):''],...S.length?[['Best topic',S[0].l,avg(S[0])]]:[]]){const d=el('div');d.append(el('dt',k),el('dd',v),el('dd',s));dl.append(d)}
     $('best').append(dl);
   };
@@ -241,8 +292,7 @@ function live(D){
     f.onsubmit=e=>{e.preventDefault();const name=q.value.trim();if(!name)return;let k=labels.findIndex(l=>l.toLowerCase()===name.toLowerCase());if(k<0)k=labels.push(name)-1;set(k)};
     f.append(s,q,go);return f;
   };
-  const sets=[['v','vrange',videos],['t','trange',totals],['w','wrange',working]].map(([id,host,draw])=>dates($(host),min,max,(f,t)=>{cur[id]=[f,t];draw()}));
-  dates($('arange'),min,max,(f,t,mode)=>sets.forEach(s=>s(f,t,mode)),true);
+  [['v','vrange',videos],['t','trange',totals],['w','wrange',working]].forEach(([id,host,draw])=>dates($(host),min,max,(f,t)=>{cur[id]=[f,t];F.n=10;draw()}));
 }
 fetch('/api/data').then(r=>{if(r.status===401)location='/login';if(!r.ok)throw Error('load');return r.json()}).then(render).catch(e=>{console.error(e);if($('main').hidden)$('lede').textContent='The numbers couldn’t load. Refresh to try again.'});
 }

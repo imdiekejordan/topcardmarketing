@@ -2,7 +2,16 @@
   "name": "topcard-socials",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
-  "scripts": { "start": "node server.js", "test": "node --test --test-concurrency=1 test/*.test.js" },
-  "dependencies": { "express": "^5.1.0", "pg": "^8.13.0" }
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.1.0",
+    "pg": "^8.13.0"
+  }
 }

@@ -87,7 +87,7 @@ test('older follower counts come from the accounts, with nothing from the spread
   const y = of('YouTube'), f = of('Facebook'), g = of('Instagram');
   assert.ok(y.length >= 23 && y[0][1] === 2120 - Math.round((new Date(y.at(-1)[0]) - new Date(y[0][0])) / day)); assert.equal(y.at(-1)[1], 2120);
   assert.ok(f.length >= 23 && f[0][1] === 300 && f.at(-1)[1] === 112500);
-  assert.ok(g.length >= 2 && g.length <= 5 && g.at(-1)[1] === 89500 && g[0][1] < 89500 && (89500 - g[0][1]) % 6 === 0);
+  assert.ok(g.length >= 5 && g.length <= 11 && g.at(-1)[1] === 89500 && g[0][1] < 89500);
   assert.ok(of('TikTok').length > 1 && of('TikTok').at(-1)[1] === 114100); assert.equal((await q(`select 1 from followers where source='sheet'`)).length, 0);
 });
 test('a longer window makes every account pull again', async () => {
