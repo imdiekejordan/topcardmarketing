@@ -6,7 +6,7 @@ import * as A from './lib/auth.js';
 import { q, setup, CLIENT } from './lib/db.js';
 import { platforms } from './lib/platforms.js';
 import { sync, syncDue, isRunning, DAYS } from './lib/sync.js';
-import { transcripts, state, counts, pairs, pair } from './lib/transcripts.js';
+import { transcripts, state, counts, pairs, pair, dropForeign } from './lib/transcripts.js';
 const BASE = process.env.BASE_URL || 'https://topcard-socials-1a4a8c1da19c.herokuapp.com';
 const view = f => readFileSync(new URL('./views/' + f, import.meta.url), 'utf8');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -149,6 +149,7 @@ app.use((err, req, res, next) => { console.error(err.message); res.headersSent ?
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   await setup();
+  await dropForeign();
   app.listen(process.env.PORT || 3000, () => console.log('running'));
   const tick = () => syncDue().catch(e => console.error('schedule', e.message)).then(() => transcripts());
   setTimeout(tick, 5000); setInterval(tick, 15 * 6e4);

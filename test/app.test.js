@@ -15,7 +15,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (u.hostname === 'oauth2.googleapis.com') return J({ access_token: 'ya', refresh_token: 'yr', scope });
   if (p.endsWith('/youtube/v3/captions')) return J({ items: [{ id: 'c1', snippet: { language: 'en', trackKind: 'asr', status: 'serving' } }] });
   if (p.endsWith('/captions/c1') || u.hostname === 'cdn.test') return new Response('1\n00:00:00,000 --> 00:00:02,000\nStop overpaying.\n\n2\n00:00:02,000 --> 00:00:04,000\nFollow for more.\n');
-  if (p.endsWith('/f1/captions')) return J({ data: [{ uri: 'https://cdn.test/f1.srt', locale: 'en_US', is_auto_generated: true }] });
+  if (p.endsWith('/f1/captions')) return J({ data: [{ uri: 'https://cdn.test/te', locale: 'te_IN' }, { uri: 'https://cdn.test/f1.srt', locale: 'en_US', is_auto_generated: true }] });
   if (p.endsWith('/f2/captions')) return J({ data: [] });
   if (p.endsWith('/f2')) return J({ source: 'https://cdn.test/f2.mp4' }); if (p.endsWith('/i1')) return J({ id: 'i1' });
   if (p.endsWith('/channels')) return J({ items: [{ snippet: { title: 'TRTG' }, statistics: { subscriberCount: '2120' }, contentDetails: { relatedPlaylists: { uploads: 'U' } } }] });
@@ -120,6 +120,8 @@ test('transcripts: captions, then the same video elsewhere, then the audio', asy
   scope += ' https://www.googleapis.com/auth/youtube.force-ssl'; await transcripts(ear);
   assert.equal((await q(`select source from transcripts where id='y1'`))[0].source, 'YouTube captions');
   assert.equal((await data()).videos.find(v => v.id === 'f1').words, true); assert.equal((await data()).videos.find(v => v.id === 'i1').words, false);
+  const { dropForeign } = await import('../lib/transcripts.js'); await q(`update transcripts set text='Oke semua orang ini adalah waktu yang paling indah' where id='f1'`);
+  assert.equal(await dropForeign(), 1); hits = []; await transcripts(ear); assert.ok(!hits.some(h => h.endsWith('/te'))); assert.equal((await q(`select text from transcripts where id='f1'`))[0].text, rows.f1.text);
   assert.equal(JSON.parse((await go('/api/transcript?platform=TikTok&id=t1', { jar: client })).text).text, rows.f1.text);
   assert.equal((await go('/api/transcript?platform=TikTok&id=t1')).status, 401); assert.equal((await go('/api/transcript?platform=TikTok&id=zz', { jar: client })).status, 404);
 });
