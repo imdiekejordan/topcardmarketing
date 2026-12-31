@@ -5,14 +5,19 @@ if (!/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '')) throw Error(
 Object.assign(process.env, { YOUTUBE_CLIENT_ID: 'yi', YOUTUBE_CLIENT_SECRET: 'ys', META_APP_ID: 'mi', META_APP_SECRET: 'ms', TIKTOK_CLIENT_KEY: 'tk', TIKTOK_CLIENT_SECRET: 'ts', ADMIN_PASSWORD: 'admin-password-1', CLIENT_PASSWORD: 'client-password-1', BASE_URL: 'https://dash.test' });
 const { app } = await import('../server.js'), { pool, q, setup } = await import('../lib/db.js'), { sync } = await import('../lib/sync.js'), { decrypt } = await import('../lib/auth.js');
 const real = fetch, day = 864e5, ago = d => new Date(Date.now() - d * day), iso = d => ago(d).toISOString();
-let hits = [], broken = {}, tkRefresh = 'r1', pages = 1;
+let hits = [], broken = {}, tkRefresh = 'r1', pages = 1, scope = 'https://www.googleapis.com/auth/youtube.readonly';
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status });
 globalThis.fetch = async (url, opt = {}) => {
   const u = new URL(url), p = u.pathname, s = u.searchParams, body = String(opt.body || '');
   if (u.hostname === '127.0.0.1') return real(url, opt);
   hits.push(u.href);
   for (const k in broken) if (u.href.includes(k)) return J(broken[k], 400);
-  if (u.hostname === 'oauth2.googleapis.com') return J({ access_token: 'ya', refresh_token: 'yr' });
+  if (u.hostname === 'oauth2.googleapis.com') return J({ access_token: 'ya', refresh_token: 'yr', scope });
+  if (p.endsWith('/youtube/v3/captions')) return J({ items: [{ id: 'c1', snippet: { language: 'en', trackKind: 'asr', status: 'serving' } }] });
+  if (p.endsWith('/captions/c1') || u.hostname === 'cdn.test') return new Response('1\n00:00:00,000 --> 00:00:02,000\nStop overpaying.\n\n2\n00:00:02,000 --> 00:00:04,000\nFollow for more.\n');
+  if (p.endsWith('/f1/captions')) return J({ data: [{ uri: 'https://cdn.test/f1.srt', locale: 'en_US', is_auto_generated: true }] });
+  if (p.endsWith('/f2/captions')) return J({ data: [] });
+  if (p.endsWith('/f2')) return J({ source: 'https://cdn.test/f2.mp4' }); if (p.endsWith('/i1')) return J({ id: 'i1' });
   if (p.endsWith('/channels')) return J({ items: [{ snippet: { title: 'TRTG' }, statistics: { subscriberCount: '2120' }, contentDetails: { relatedPlaylists: { uploads: 'U' } } }] });
   if (p.endsWith('/playlistItems')) return J(s.get('pageToken') ? { items: [{ contentDetails: { videoId: 'y3', videoPublishedAt: iso(800) } }], nextPageToken: 'never' } : { items: [1, 2].map(i => ({ contentDetails: { videoId: 'y' + i, videoPublishedAt: iso(i) } })), nextPageToken: 'b' });
   if (u.hostname === 'youtubeanalytics.googleapis.com') { const rows = []; for (let d = new Date(s.get('startDate')); d <= new Date(s.get('endDate')); d = new Date(+d + day)) rows.push([d.toISOString().slice(0, 10), 2, 1]); return J({ rows }); }
@@ -28,7 +33,7 @@ globalThis.fetch = async (url, opt = {}) => {
   if (p.endsWith('/P1/video_reels')) return J({ data: [{ id: 'f1', description: 'FB', created_time: iso(4), permalink_url: '/reel/1' }] });
   if (p.endsWith('/f1/video_insights')) return J({ data: [{ name: 'blue_reels_play_count', values: [{ value: 900 }] }] });
   if (p.endsWith('/f2/video_insights')) return J({ error: { message: 'nope', code: 100 } }, 400);
-  if (p.endsWith('/IG')) return J({ followers_count: 89500 });
+  if (p.endsWith('/IG')) return J({ followers_count: 89500, profile_picture_url: 'https://cdn.photo/i.jpg' }); if (u.hostname === 'cdn.photo') return new Response('JPG', { headers: { 'content-type': 'image/jpeg' } });
   if (p.endsWith('/IG/insights')) { assert.ok(s.get('until') - s.get('since') <= 30 * 86400); return J({ data: [{ total_value: { breakdowns: [{ results: [{ dimension_values: ['FOLLOWER'], value: 10 }, { dimension_values: ['NON_FOLLOWER'], value: 4 }] }] } }] }); }
   if (p.endsWith('/IG/media')) return J({ data: [{ id: 'i1', caption: 'Reel', media_type: 'VIDEO', permalink: 'https://www.instagram.com/r', timestamp: iso(2), like_count: 4 }, { id: 'i2', media_type: 'IMAGE', timestamp: iso(2) }] });
   if (p.endsWith('/i1/insights')) return J({ data: [{ name: 'views', values: [{ value: 700 }] }, { name: 'shares', values: [{ value: 8 }] }] });
@@ -78,6 +83,9 @@ test('Meta: page choice, Facebook without doubles, Instagram videos only', async
   assert.deepEqual(v.filter(x => x.platform === 'Instagram').map(x => [x.id, x.views, x.shares]), [['i1', 700, 8]]);
   assert.ok(!hits.some(h => /[?&](client_secret|access_token)=/.test(h)));
 });
+test('the profile photo is kept and needs a sign-in', async () => {
+  const r = await go('/photo', { jar: client }); assert.deepEqual([r.status, r.text], [200, 'JPG']); assert.equal((await go('/photo')).to, '/login');
+});
 test('one side of Meta failing keeps the other, and says so', async () => {
   broken = { '/IG/media': { error: { message: 'no permission', code: 10 } } }; await sync('meta'); broken = {};
   assert.match((await go('/admin', { jar: admin })).text, /Instagram: .*no permission/); assert.equal((await data()).videos.filter(v => v.platform === 'Instagram').length, 1);
@@ -98,9 +106,26 @@ test('labels save and survive the next pull', async () => {
   assert.equal((await go('/api/label', { jar: admin, json: { platform: 'YouTube', id: 'y1', type: 'Tax Tip' } })).status, 200); await sync('youtube');
   const d = await data(); assert.equal(d.videos.find(v => v.id === 'y1').type, 'Tax Tip'); assert.ok(d.types.includes('Tax Tip'));
 });
+test('transcripts: captions, then the same video elsewhere, then the audio', async () => {
+  const { transcripts } = await import('../lib/transcripts.js'), heard = [], ear = async u => (heard.push(u), { text: 'Heard this.', source: 'Written from the audio' });
+  await q(`update videos set title='FB #tax', posted_at=now() - interval '3 days' where id='t1'`);
+  await transcripts(ear);
+  const rows = Object.fromEntries((await q('select id, text, source, files, note from transcripts')).map(r => [r.id, r]));
+  assert.deepEqual([rows.f1.text, rows.f1.source], ['Stop overpaying. Follow for more.', 'Facebook captions']);
+  assert.deepEqual([rows.t1.text, rows.t1.source], [rows.f1.text, 'Same video on Facebook']);
+  assert.deepEqual([rows.f2.text, rows.f2.source, heard], ['Heard this.', 'Written from the audio', ['https://cdn.test/f2.mp4']]);
+  assert.equal(rows.i1.text, null); assert.match(rows.i1.note, /music/); assert.ok(!rows.y1?.text);
+  assert.match((await go('/admin', { jar: admin })).text, /YouTube captions: Click Connect again/);
+  hits = []; await transcripts(ear); assert.equal(heard.length, 1); assert.ok(!hits.some(h => h.includes('/i1?') || h.includes('/f2/captions')));
+  scope += ' https://www.googleapis.com/auth/youtube.force-ssl'; await transcripts(ear);
+  assert.equal((await q(`select source from transcripts where id='y1'`))[0].source, 'YouTube captions');
+  assert.equal((await data()).videos.find(v => v.id === 'f1').words, true); assert.equal((await data()).videos.find(v => v.id === 'i1').words, false);
+  assert.equal(JSON.parse((await go('/api/transcript?platform=TikTok&id=t1', { jar: client })).text).text, rows.f1.text);
+  assert.equal((await go('/api/transcript?platform=TikTok&id=t1')).status, 401); assert.equal((await go('/api/transcript?platform=TikTok&id=zz', { jar: client })).status, 404);
+});
 test('disconnect clears everything pulled for that account', async () => {
   await go('/admin/youtube/remove', { jar: admin, body: { a: 1 } }); const d = await data();
-  assert.ok(!d.videos.some(v => v.platform === 'YouTube')); assert.ok(!d.platforms.some(p => p.name === 'YouTube'));
+  assert.ok(!d.videos.some(v => v.platform === 'YouTube')); assert.equal((await q(`select 1 from transcripts where platform='YouTube'`)).length, 0); assert.ok(!d.platforms.some(p => p.name === 'YouTube'));
 });
 test('too many wrong passwords pauses sign-in', async () => {
   for (let i = 0; i < 10; i++) await go('/login', { body: { password: 'x' } });

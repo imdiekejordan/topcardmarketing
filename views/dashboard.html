@@ -12,12 +12,14 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#000;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .in{max-width:1200px;margin:auto;padding-inline:20px}
-header{padding-block:0 56px;background:linear-gradient(transparent 40%,#000),repeating-linear-gradient(#222 0 1px,transparent 1px 50px),repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 50px),#000}
-.bar{background:#000;border-bottom:2px solid #32A873;padding-block:16px;margin-bottom:48px}
+header{padding-block:0 72px;background:linear-gradient(transparent 40%,#000),repeating-linear-gradient(#222 0 1px,transparent 1px 50px),repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 50px),#000}
+.bar{background:#000;border-bottom:2px solid #32A873;padding-block:16px;margin-bottom:72px}
 .logo{height:42px;display:block}
 h1,h2,h3,.big,.num{font-family:Montserrat,system-ui,sans-serif;line-height:1.1;margin:0}
 h1{font-size:clamp(26px,4vw,40px);font-weight:700;text-transform:uppercase}
-.big{font-size:clamp(60px,13vw,136px);font-weight:700;color:var(--mint);letter-spacing:-.03em;margin:14px 0 8px}
+.who{display:flex;align-items:center;gap:20px}.who img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none}.who img[hidden]{display:none}
+.gate>.card{background:#1c1c1c;border:1px solid #6b6b6b;border-radius:14px;padding:44px 48px}
+.big{font-size:clamp(56px,10vw,112px);font-weight:700;color:var(--mint);letter-spacing:-.03em;margin:20px 0 16px}
 header p{margin:0;color:#ddd;max-width:60ch}
 main{padding-block:44px 60px}
 h2{font-size:clamp(26px,4vw,34px);font-weight:700;color:var(--mint);text-transform:uppercase}
@@ -64,8 +66,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 #kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#kpis .num{font-size:26px}.two{grid-template-columns:minmax(0,1fr);gap:12px}article.wide{display:block}.dp{grid-template-columns:repeat(2,minmax(0,1fr))}.dp label:first-child{grid-column:1/-1}#best dl{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{margin-top:32px}
 article .vid .chg{text-align:left;flex-direction:column;gap:6px}.tags{justify-content:flex-start}
 .in{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
-.bar{padding-block:12px;margin-bottom:24px}.logo{height:34px}
-header{padding-bottom:20px}.big{font-size:clamp(52px,18vw,84px);margin:8px 0 6px}
+.bar{padding-block:12px;margin-bottom:36px}.logo{height:34px}
+header{padding-bottom:36px}.gate>.card{padding:26px 20px}.who{gap:14px}.who img{width:52px;height:52px}.big{font-size:clamp(44px,15vw,76px);margin:14px 0 12px}
 main{padding-block:16px 40px}section+section{margin-top:36px}
 h2{font-size:22px}.note{font-size:15px;margin:6px 0 16px}
 #cards{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -88,9 +90,10 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 .dp input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}.dp input::-webkit-date-and-time-value{text-align:left;margin:0}
 @media(max-width:700px){.dp{max-width:340px}}
 /* pages */
+.said summary{font-size:14px;color:var(--mint);width:fit-content}.said p{margin:0 0 8px;max-width:72ch;overflow-wrap:anywhere}article .vid .said .chg{display:block}
 #tabs{display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid var(--line);margin-bottom:36px}#tabs a{color:var(--soft);font-weight:600;text-decoration:none;padding:12px 0;min-height:44px;border-bottom:3px solid transparent;margin-bottom:-1px}#tabs a:hover{color:#fff}#tabs a[aria-current]{color:#fff;border-color:var(--mint)}#tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [data-page][hidden]{display:none}
-.sub header{padding-bottom:20px}.sub .big{display:none}.sub #lede{display:none}main{padding-top:0}
+.sub .bar{margin-bottom:40px}.sub header{padding-bottom:40px}.sub .gate>.card{padding-block:28px}.sub .big{display:none}.sub #lede{display:none}main{padding-top:24px}#tabs{margin-bottom:48px}
 .ctl{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}h2+.ctl{margin-top:16px}.ctl label{font-size:14px;margin:0}.ctl select{display:block;margin-top:4px;min-height:44px;font:16px Inter,sans-serif;background:#1c1c1c;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:8px 10px;max-width:100%}.ctl select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .line{font-size:18px;max-width:68ch;margin:0 0 20px}
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}.sum article{display:block}
@@ -105,9 +108,9 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <body>
 <header><div class="bar"><div class="in"><a class="home" href="https://topcardmarketing.com/"><img class="logo" src="/logo.png" alt="Top Card Marketing home"></a></div></div>
 <div class="in gate">
-<h1 id="client">Client socials</h1>
+<div class="card"><div class="who"><img id="photo" alt="" width="72" height="72" hidden><h1 id="client">Client socials</h1></div>
 <div class="big" id="total"></div>
-<p id="lede">Loading…</p>
+<p id="lede">Loading…</p></div>
 </div></header>
 <main class="in" id="main" hidden>
 <nav id="tabs" aria-label="Pages"><a href="/">Summary</a><a href="/followers">Followers</a><a href="/videos">Videos</a><a href="/working">What’s working</a><a href="/admin" id="nav" hidden>Accounts</a></nav>
@@ -168,6 +171,7 @@ function chart(svg,tip,name,pts){
 }
 
 function render(D){
+  const ph=$('photo');ph.onload=()=>ph.hidden=false;ph.src='/photo';
   if(!D.platforms.length){$('client').textContent=D.client;$('lede').textContent='No numbers yet. They show up a few minutes after an account is connected.';return}
   const last=D.dates.at(-1);
   const P=D.platforms.map(p=>{const pts=p.values.map((v,i)=>({d:D.dates[i],v})).filter(p=>p.v!=null);return{name:p.name,values:p.values,pts,now:pts.at(-1).v,was:(pts.filter(q=>q.d<=D.compareFrom).at(-1)||pts[0]).v}});
@@ -245,7 +249,7 @@ function live(D){
   const labels=D.types,all=D.videos.filter(x=>x.views!=null),off=D.videos.length-all.length;
   $('novids').hidden=all.length>0;$('live').hidden=!all.length;if(!all.length)return;
   if(off)$('skipped').textContent=` ${off===1?'1 video is':off+' videos are'} left out because the platform gave no view count.`;
-  const vids=all.map(x=>({key:x.platform+x.id,id:x.id,p:x.platform,k:labels.indexOf(x.type),t:x.topic,d:x.day,v:x.views,e:(x.likes||0)+(x.comments||0)+(x.shares||0),s:x.shares,name:x.title,link:x.link}));
+  const vids=all.map(x=>({key:x.platform+x.id,id:x.id,p:x.platform,k:labels.indexOf(x.type),t:x.topic,d:x.day,v:x.views,e:(x.likes||0)+(x.comments||0)+(x.shares||0),s:x.shares,name:x.title,link:x.link,w:x.words}));
   const days=vids.map(x=>x.d).sort(),min=days[0],now=iso(new Date()),max=now>days.at(-1)?now:days.at(-1);
   const sum=a=>a.reduce((x,y)=>x+y,0),type=x=>x.k<0?'Unlabeled':labels[x.k],count=k=>k+(k===1?' video':' videos');
   const group=(rows,key)=>{const o={};rows.forEach(x=>(o[key(x)]=o[key(x)]||[]).push(x.v));return Object.entries(o).map(([l,v])=>({l,c:v.length,sum:sum(v),avg:Math.round((v=>v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2)([...v].sort((a,b)=>a-b)))}))};
@@ -261,7 +265,7 @@ function live(D){
     for(const o of top){
       const x=el('div',null,'vid'),t=el('div'),m=el('div',null,'chg'),b=el('i'),g=el('span',null,'tags');
       const ok=/^https:\/\//.test(o.link||''),nm=el(ok?'a':'span',o.name);if(ok){nm.href=o.link;nm.target='_blank';nm.rel='noopener'}t.append(nm,el('b',n(o.v)));g.append(el('span',o.k<0?'Needs a type':labels[o.k],o.k<0?'top need':'top'));if(o.t)g.append(el('span',o.t,'top topic'));m.append(el('span',o.p+', '+fmt(o.d)),g);
-      b.style.width=o.v/most*100+'%';x.append(t,m,b);if(D.admin&&(o.k<0||o.mine))x.append(picker(o));$('mvids').append(x)}
+      b.style.width=o.v/most*100+'%';x.append(t,m,b);if(o.w)x.append(words(o));if(D.admin&&(o.k<0||o.mine))x.append(picker(o));$('mvids').append(x)}
     if(rows.length>top.length){const b=el('button','Show 25 more','more');b.type='button';b.onclick=()=>{F.n+=25;videos()};$('mvids').append(el('p','Showing '+top.length+' of '+n(rows.length)+' videos.','empty'),b)}
   };
   const totals=()=>{
@@ -280,6 +284,11 @@ function live(D){
     const dl=el('dl'),bt=T.find(x=>x.l!=='Unlabeled'),avg=x=>n(x.avg)+' typical views, '+count(x.c);
     for(const[k,v,s]of[['Top video',rows[0].name,n(rows[0].v)+' views'],['Top platform',P[0].l,n(P[0].sum)+' views'],['Best type',bt?bt.l:'None labeled yet',bt?avg(bt):''],...S.length?[['Best topic',S[0].l,avg(S[0])]]:[]]){const d=el('div');d.append(el('dt',k),el('dd',v),el('dd',s));dl.append(d)}
     $('best').append(dl);
+  };
+  const words=o=>{
+    const d=el('details',null,'said'),s=el('summary','Transcript'),p=el('p','Loading…');s.setAttribute('aria-label','Transcript of '+o.name);d.append(s,p);
+    d.ontoggle=async()=>{if(!d.open||o.said){if(o.said)fill();return}const r=await fetch('/api/transcript?'+new URLSearchParams({platform:o.p,id:o.id})).then(r=>r.ok?r.json():null).catch(()=>null);if(!r){p.textContent='That didn’t load. Close this and open it again.';return}o.said=r;fill()};
+    const fill=()=>{p.textContent=o.said.text;if(!d.querySelector('.chg'))d.append(el('p',o.said.source,'chg'))};return d;
   };
   const picker=o=>{
     const f=el('form',null,'pick'),s=el('select'),q=el('input'),go=el('button','Add type');

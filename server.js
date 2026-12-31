@@ -6,6 +6,7 @@ import * as A from './lib/auth.js';
 import { q, setup, CLIENT } from './lib/db.js';
 import { platforms } from './lib/platforms.js';
 import { sync, syncDue, isRunning, DAYS } from './lib/sync.js';
+import { transcripts, state, counts } from './lib/transcripts.js';
 const BASE = process.env.BASE_URL || 'https://topcard-socials-1a4a8c1da19c.herokuapp.com';
 const view = f => readFileSync(new URL('./views/' + f, import.meta.url), 'utf8');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -30,7 +31,7 @@ app.get('/robots.txt', (q, r) => r.type('text').send('User-agent: *\nDisallow: /
 
 // Public on purpose: the platforms ask for a terms link.
 app.get('/terms', (req, res) => res.send(layout('Terms', `<h1>Terms</h1><p>Socials Dashboard is a private reporting tool run by Top Card Marketing for its own clients.</p>
-<p>It reads follower counts and video stats from social accounts whose owner has connected them. It can’t post, edit or delete anything on those accounts.</p>
+<p>It reads follower counts, video stats and captions from social accounts whose owner has connected them. When a video has no captions, it listens to the video and writes down what was said. It doesn’t post, edit or delete anything on those accounts.</p>
 <p>The numbers are used only to report on that client’s own content, and are shown only to people with a password. We don’t sell them.</p>
 <p>An account owner can stop access at any time in their YouTube, Facebook, Instagram or TikTok settings, or by asking us to disconnect the account and delete its stats.</p>
 <p>The numbers come from each platform and can be late or incomplete.</p><p>Questions: Top Card Marketing, 320-223-2731. <a href="https://topcardmarketing.com/privacy-policy">Privacy policy</a></p>`)));
@@ -53,13 +54,22 @@ app.get('/summary.js', (req, res) => res.type('js').send(view('summary.js')));
 app.get('/api/data', async (req, res) => {
   const [f, v, t] = await Promise.all([
     q('select platform, day::text, count from followers where client=$1 order by day', [CLIENT.id]),
-    q(`select platform, id, title, link, (posted_at at time zone 'America/Chicago')::date::text as day, views::float, likes::float, comments::float, shares::float, type, topic from videos
+    q(`select platform, id, title, link, (posted_at at time zone 'America/Chicago')::date::text as day, views::float, likes::float, comments::float, shares::float, type, topic,
+       coalesce((select t.text <> '' from transcripts t where t.client=videos.client and t.platform=videos.platform and t.id=videos.id), false) as words from videos
        where client=$1 and posted_at > now() - interval '${DAYS} days' order by views desc nulls last`, [CLIENT.id]),
     q('select name from types where client=$1 order by pos', [CLIENT.id])]);
   const dates = [...new Set(f.map(x => x.day))], month = dates.length && new Date(new Date(dates.at(-1)) - 30 * 864e5).toISOString().slice(0, 10);
   res.json({ client: CLIENT.name, admin: req.role === 'admin', dates, compareFrom: dates.filter(d => d <= month).at(-1) || dates[0],
     platforms: ['TikTok', 'Facebook', 'Instagram', 'YouTube'].map(name => { const m = new Map(f.filter(x => x.platform === name).map(x => [x.day, x.count])); return { name, values: dates.map(d => m.get(d) ?? null) }; }).filter(p => p.values.some(x => x != null)),
     types: t.map(x => x.name), videos: v });
+});
+app.get('/photo', async (req, res) => {
+  const [p] = await q(`select kind, body from photos where client=$1 order by array_position(array['Instagram','Facebook','YouTube'], platform) limit 1`, [CLIENT.id]);
+  p ? res.type(p.kind).set('Cache-Control', 'private, max-age=3600').send(p.body) : res.status(404).end();
+});
+app.get('/api/transcript', async (req, res) => {
+  const [t] = await q('select text, source from transcripts where client=$1 and platform=$2 and id=$3 and text is not null', [CLIENT.id, String(req.query.platform), String(req.query.id)]);
+  t ? res.json(t) : res.status(404).json({ error: 'No transcript yet.' });
 });
 app.post('/api/label', admin, async (req, res) => {
   const { platform, id, type } = req.body || {}, name = type == null ? null : String(type).trim().slice(0, 40);
@@ -85,8 +95,9 @@ app.get('/admin', admin, async (req, res) => {
     }
     return `<article><h2>${esc(p.label)}</h2>${s}<div class="row">${b}</div></article>`;
   };
+  const n = await counts(), st = state(), words = n.length ? `<article><h2>Transcripts</h2><p>${st.busy ? 'Working through them now. ' : ''}Newest videos go first, and the first run can take a day or more.</p><ul>${n.map(x => `<li><b>${esc(x.platform)}</b>: ${x.done} of ${x.total} videos${x.stuck ? `, ${x.stuck} couldn’t be read so far` : ''}</li>`).join('')}</ul>${st.problems.map(p => `<p class="err">${esc(p)}</p>`).join('')}</article>` : '';
   const err = A.verify(A.cookie(req, 'm'))?.text;
-  res.clearCookie('m', { path: '/' }).send(layout('Accounts', `<h1>${esc(CLIENT.name)} accounts</h1>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<p>Numbers update twice a day.</p>${Object.entries(platforms).map(card).join('')}<div class="row"><a href="/">See the dashboard</a><form method="post" action="/logout"><button class="quiet">Sign out</button></form></div>`));
+  res.clearCookie('m', { path: '/' }).send(layout('Accounts', `<h1>${esc(CLIENT.name)} accounts</h1>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<p>Numbers update twice a day.</p>${Object.entries(platforms).map(card).join('')}${words}<div class="row"><a href="/">See the dashboard</a><form method="post" action="/logout"><button class="quiet">Sign out</button></form></div>`));
 });
 app.param('key', (req, res, next, key) => Object.hasOwn(platforms, key) ? next() : res.status(404).send('Not found'));
 app.post('/admin/:key/sync', admin, (req, res) => { sync(req.params.key); res.redirect(303, '/admin'); });
@@ -95,6 +106,8 @@ app.post('/admin/:key/remove', admin, async (req, res) => {
   await q('delete from connections where client=$1 and platform=$2', [CLIENT.id, req.params.key]);
   await sync(req.params.key);
   await q('delete from video_days where client=$1 and platform=any($2)', [CLIENT.id, p]);
+  await q('delete from photos where client=$1 and platform=any($2)', [CLIENT.id, p]);
+  await q('delete from transcripts where client=$1 and platform=any($2)', [CLIENT.id, p]);
   await q('delete from videos where client=$1 and platform=any($2)', [CLIENT.id, p]);
   await q(`delete from followers where client=$1 and platform=any($2) and source='api'`, [CLIENT.id, p]);
   res.redirect(303, '/admin');
@@ -126,6 +139,6 @@ app.use((err, req, res, next) => { console.error(err.message); res.headersSent ?
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   await setup();
   app.listen(process.env.PORT || 3000, () => console.log('running'));
-  const tick = () => syncDue().catch(e => console.error('schedule', e.message));
+  const tick = () => syncDue().catch(e => console.error('schedule', e.message)).then(() => transcripts());
   setTimeout(tick, 5000); setInterval(tick, 15 * 6e4);
 }
