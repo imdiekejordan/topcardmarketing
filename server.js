@@ -88,7 +88,9 @@ app.post('/api/label', admin, async (req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/admin', admin, async (req, res) => {
+app.get('/admin', admin, (req, res) => res.send(view('dashboard.html')));
+// The Accounts tab's contents, loaded into the dashboard page.
+app.get('/admin/panel', admin, async (req, res) => {
   const rows = Object.fromEntries((await q('select * from connections where client=$1', [CLIENT.id])).map(r => [r.platform, r]));
   const when = d => new Date(d).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });
   const card = ([key, p]) => {
@@ -98,14 +100,14 @@ app.get('/admin', admin, async (req, res) => {
       s = '<p>Pick the page to use.</p>';
       b = `<form method="post" action="/admin/${key}/choose"><label for="pg">Facebook page</label><select id="pg" name="page">${A.decrypt(c.secret).pages.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button>Use this page</button></form>`;
     } else if (c) {
-      s = `<p>Connected to <b>${esc(c.account)}</b>. ${isRunning(key) ? 'Getting the numbers now. Refresh in a minute.' : c.synced_at ? 'Last updated ' + esc(when(c.synced_at)) + '.' : 'No numbers yet.'}</p>${c.error ? `<p class="err">${esc(c.error)}</p>` : ''}`;
+      s = `<p>Connected to <b>${esc(c.account)}</b>. ${isRunning(key) ? 'Getting the numbers now. This page updates by itself.' : c.synced_at ? 'Last updated ' + esc(when(c.synced_at)) + '.' : 'No numbers yet.'}</p>${c.error ? `<p class="err">${esc(c.error)}</p>` : ''}`;
       b = post('sync', 'Update now') + `<a class="btn quiet" href="/auth/${key}">Connect again</a>` + `<details><summary>Wrong account?</summary><p>This removes the connection, its videos and labels, and the follower counts it collected.</p>${post('remove', 'Disconnect and clear', 'quiet')}</details>`;
     }
-    return `<article><h2>${esc(p.label)}</h2>${s}<div class="row">${b}</div></article>`;
+    return `<article><h3>${esc(p.label)}</h3>${s}<div class="row">${b}</div></article>`;
   };
-  const n = await counts(), st = state(), words = n.length ? `<article><h2>Transcripts</h2><p>${st.busy ? 'Working through them now. ' : ''}Newest videos go first, and the first run can take a day or more.</p><ul>${n.map(x => `<li><b>${esc(x.platform)}</b>: ${x.done} of ${x.total} videos${x.stuck ? `, ${x.stuck} couldn’t be read so far` : ''}</li>`).join('')}</ul>${st.problems.map(p => `<p class="err">${esc(p)}</p>`).join('')}</article>` : '';
+  const n = await counts(), st = state(), words = n.length ? `<article><h3>Transcripts</h3><p>${st.busy ? 'Working through them now. ' : ''}Newest videos go first, and the first run can take a day or more.</p><ul>${n.map(x => `<li><b>${esc(x.platform)}</b>: ${x.done} of ${x.total} videos${x.stuck ? `, ${x.stuck} couldn’t be read so far` : ''}</li>`).join('')}</ul>${st.problems.map(p => `<p class="err">${esc(p)}</p>`).join('')}</article>` : '';
   const err = A.verify(A.cookie(req, 'm'))?.text;
-  res.clearCookie('m', { path: '/' }).send(layout('Accounts', `<h1>${esc(CLIENT.name)} accounts</h1>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<p>Numbers update twice a day.</p>${Object.entries(platforms).map(card).join('')}${words}<div class="row"><a href="/">See the dashboard</a><form method="post" action="/logout"><button class="quiet">Sign out</button></form></div>`));
+  res.clearCookie('m', { path: '/' }).send(`${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<p>Numbers update twice a day.</p>${Object.entries(platforms).map(card).join('')}${words}<form method="post" action="/logout"><button class="quiet">Sign out</button></form>`);
 });
 app.param('key', (req, res, next, key) => Object.hasOwn(platforms, key) ? next() : res.status(404).send('Not found'));
 app.post('/admin/:key/sync', admin, (req, res) => { sync(req.params.key); res.redirect(303, '/admin'); });

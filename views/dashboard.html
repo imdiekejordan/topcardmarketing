@@ -90,6 +90,9 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 .dp input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}.dp input::-webkit-date-and-time-value{text-align:left;margin:0}
 @media(max-width:700px){.dp{max-width:340px}}
 /* pages */
+#accts{max-width:760px;margin-top:20px}#accts article{display:block;margin:0 0 20px}#accts h3{margin-bottom:10px}#accts p{margin:0 0 14px}#accts form{margin:0}#accts .err{color:#FFD166;overflow-wrap:anywhere}#accts ul{margin:0;padding-left:20px}#accts li+li{margin-top:6px}
+#accts .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#accts details{flex-basis:100%}#accts summary{color:var(--soft)}#accts select{display:block;width:100%;font:16px Inter,sans-serif;background:#000;color:#fff;border:1px solid #8a8a8a;border-radius:7px;padding:12px;margin-bottom:12px}
+#accts button,#accts .btn{display:inline-block;font:700 16px/1.3 Montserrat,sans-serif;background:var(--mint);color:#000;border:1px solid var(--mint);border-radius:7px;padding:12px 20px;min-height:0;text-decoration:none}#accts .quiet{background:none;color:#fff;border-color:#8a8a8a}#accts .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .mt{margin-top:20px}article.mt{display:block}.mt h3{line-height:1.35;overflow-wrap:anywhere}.mt>.chg{margin:6px 0 14px;text-align:left}.mt .chg{text-align:left}.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.opt .more{margin:0;flex:none;padding:10px 16px}.more[hidden]{display:none}
 .said summary{font-size:14px;color:var(--mint);width:fit-content}.said p{margin:0 0 8px;max-width:72ch;overflow-wrap:anywhere}article .vid .said .chg{display:block}
 #tabs{display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid var(--line);margin-bottom:36px}#tabs a{color:var(--soft);font-weight:600;text-decoration:none;padding:12px 0;min-height:44px;border-bottom:3px solid transparent;margin-bottom:-1px}#tabs a:hover{color:#fff}#tabs a[aria-current]{color:#fff;border-color:var(--mint)}#tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -135,6 +138,7 @@ body.locked header{min-height:100vh;min-height:100svh;display:flex;flex-directio
 <section><h2>What’s working</h2><div id="wrange"></div><article class="wide" id="best" aria-live="polite"></article><div class="two"><article class="wide"><h3>Views by platform</h3><div id="mplat"></div></article><article class="wide"><h3>Typical views by type</h3><div id="mtype"></div></article><article class="wide" id="topicbox"><h3>Typical views by topic</h3><div id="mtopic"></div></article></div></section></div>
 </div>
 </div>
+<div data-page="/admin" hidden><section><h2>Accounts</h2><div id="accts" aria-live="polite"><p>Loading…</p></div></section></div>
 <div data-page="/matching" hidden>
 <section><h2>Match TikToks</h2><p class="note">TikTok doesn’t share what’s said in a video. Pick the same video on another platform, and this TikTok uses its transcript.</p>
 <div class="ctl" id="mctl"></div><p id="mcount" aria-live="polite"></p><div id="mlist"></div></section>
@@ -178,7 +182,7 @@ function chart(svg,tip,name,pts,a=pts[0].d,b=pts.at(-1).d){
 
 function render(D){
   const ph=$('photo');ph.onload=()=>ph.hidden=false;ph.src='/photo';
-  if(!D.platforms.length){$('client').textContent=D.client;$('lede').textContent='No numbers yet. They show up a few minutes after an account is connected.';return}
+  if(!D.platforms.length){$('client').textContent=D.client;$('lede').textContent='No numbers yet. They show up a few minutes after an account is connected.';$('main').hidden=!D.admin;$('nav').hidden=!D.admin;return}
   const last=D.dates.at(-1);
   const P=D.platforms.map(p=>{const pts=p.values.map((v,i)=>({d:D.dates[i],v})).filter(p=>p.v!=null);return{name:p.name,values:p.values,pts,now:pts.at(-1).v,was:(pts.filter(q=>q.d<=D.compareFrom).at(-1)||pts[0]).v}});
   const total=P.reduce((a,p)=>a+p.now,0),gain=P.reduce((a,p)=>a+p.now-p.was,0);
@@ -282,10 +286,17 @@ async function summary(D){
     };pick.onchange=draw;draw();
   }
 }
-const go=path=>{const list=['/','/followers','/videos','/working','/matching'],at=list.includes(path)?path:'/';
+let again;
+async function accounts(){
+  clearTimeout(again);const box=$('accts'),r=await fetch('/admin/panel').catch(()=>null);if(r&&(r.redirected||r.status===401))return location='/login';
+  if(!r||!r.ok){box.textContent='The accounts couldn’t load. Refresh to try again.';return}
+  const html=await r.text();if(box.dataset.was!==html){box.dataset.was=html;box.innerHTML=html}
+  if(html.includes('Getting the numbers now'))again=setTimeout(()=>location.pathname==='/admin'&&!box.querySelector('details[open]')&&accounts(),8000);
+}
+const go=path=>{const list=['/','/followers','/videos','/working','/matching','/admin'],at=list.includes(path)?path:'/';
   document.querySelectorAll('[data-page]').forEach(x=>x.hidden=!x.dataset.page.split(' ').includes(at));document.body.classList.toggle('sub',at!=='/'&&at!=='/followers');
-  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
-$('tabs').onclick=e=>{const a=e.target.closest('a');if(!a||a.id==='nav'||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));go(location.pathname)};
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')===at?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(at==='/admin')accounts()};
+$('tabs').onclick=e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));go(location.pathname)};
 onpopstate=()=>go(location.pathname);go(location.pathname);
 function live(D){
   const labels=D.types,all=D.videos.filter(x=>x.views!=null),off=D.videos.length-all.length;

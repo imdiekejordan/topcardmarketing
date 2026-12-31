@@ -77,7 +77,7 @@ test('TikTok: keeps the newest refresh token, even when a pull fails', async () 
 });
 test('Meta: page choice, Facebook without doubles, Instagram videos only', async () => {
   pages = 2; await connect('meta'); assert.equal((await data()).videos.filter(v => v.platform === 'Facebook').length, 0);
-  assert.match((await go('/admin', { jar: admin })).text, /Use this page/);
+  assert.match((await go('/admin/panel', { jar: admin })).text, /Use this page/);
   await go('/admin/meta/choose', { jar: admin, body: { page: 'P1' } }); await sync('meta');
   const v = (await data()).videos; assert.deepEqual(v.filter(x => x.platform === 'Facebook').map(x => [x.id, x.views]), [['f1', 900], ['f2', null]]);
   assert.deepEqual(v.filter(x => x.platform === 'Instagram').map(x => [x.id, x.views, x.shares]), [['i1', 700, 8]]);
@@ -88,7 +88,7 @@ test('the profile photo is kept and needs a sign-in', async () => {
 });
 test('one side of Meta failing keeps the other, and says so', async () => {
   broken = { '/IG/media': { error: { message: 'no permission', code: 10 } } }; await sync('meta'); broken = {};
-  assert.match((await go('/admin', { jar: admin })).text, /Instagram: .*no permission/); assert.equal((await data()).videos.filter(v => v.platform === 'Instagram').length, 1);
+  assert.match((await go('/admin/panel', { jar: admin })).text, /Instagram: .*no permission/); assert.equal((await data()).videos.filter(v => v.platform === 'Instagram').length, 1);
 });
 test('older follower counts come from the accounts, with nothing from the spreadsheet', async () => {
   const d = await data(), of = n => { const p = d.platforms.find(p => p.name === n).values; return d.dates.map((x, i) => [x, p[i]]).filter(x => x[1] != null); };
@@ -96,7 +96,7 @@ test('older follower counts come from the accounts, with nothing from the spread
   assert.ok(y.length >= 700 && y[0][1] === 2120 - Math.round((new Date(y.at(-1)[0]) - new Date(y[0][0])) / day)); assert.equal(y.at(-1)[1], 2120);
   assert.ok(f.length >= 700 && f[0][1] === 300 && f.at(-1)[1] === 112500);
   assert.ok(g.length >= 40 && g.length <= 46 && g.at(-1)[1] === 89500 && g[0][1] < 89500);
-  assert.ok(of('TikTok').length > 1 && of('TikTok').at(-1)[1] === 114100); assert.equal((await q(`select 1 from followers where source='sheet'`)).length, 0);
+  assert.equal(of('TikTok').find(x => x[0] === '2026-07-01')[1], 107303); assert.ok(of('TikTok').length > 300 && of('TikTok').at(-1)[1] === 114100); assert.equal((await q(`select 1 from followers where source='sheet'`)).length, 0);
 });
 test('a longer window makes every account pull again', async () => {
   const { syncDue } = await import('../lib/sync.js'); hits = []; await syncDue(); assert.equal(hits.length, 0);
@@ -115,7 +115,7 @@ test('transcripts: captions, then the same video elsewhere, then the audio', asy
   assert.deepEqual([rows.t1.text, rows.t1.source], [rows.f1.text, 'Same video on Facebook']);
   assert.deepEqual([rows.f2.text, rows.f2.source, heard], ['Heard this.', 'Written from the audio', ['https://cdn.test/f2.mp4']]);
   assert.equal(rows.i1.text, null); assert.match(rows.i1.note, /music/); assert.ok(!rows.y1?.text);
-  assert.match((await go('/admin', { jar: admin })).text, /YouTube captions: Click Connect again/);
+  assert.match((await go('/admin/panel', { jar: admin })).text, /YouTube captions: Click Connect again/);
   hits = []; await transcripts(ear); assert.equal(heard.length, 1); assert.ok(!hits.some(h => h.includes('/i1?') || h.includes('/f2/captions')));
   scope += ' https://www.googleapis.com/auth/youtube.force-ssl'; await transcripts(ear);
   assert.equal((await q(`select source from transcripts where id='y1'`))[0].source, 'YouTube captions');
